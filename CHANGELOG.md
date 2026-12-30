@@ -13,6 +13,22 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.4.31] - 2026-12-30
+
+### A smaller web UI, ahead of the move to Vue 3
+
+Removed from the web UI. Nothing on the server is deleted.
+
+- The built-in file transfer. Use AirDrop, upload through Files, or install PairDrop from the app store.
+- The Word, Excel and PDF viewers: PDFs preview in a new browser tab, Office files download.
+- The custom video and music players: the browser's own players are used.
+- Code editor error checking, the feedback and contact links, the Syncthing card, the search bar, Google Drive,
+  OneDrive and Dropbox, and translations other than English. Dates still follow the browser's region.
+
+App descriptions and tips are now shown as plain Markdown, and tips are edited in a text box.
+
+Release set: core v0.4.31, UI v0.4.35. Everything else is unchanged.
+
 ## [0.4.30] - 2026-12-30
 
 ### App cards show the installed version
