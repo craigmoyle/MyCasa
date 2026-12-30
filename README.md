@@ -150,7 +150,6 @@ end-to-end test is `release/test/e2e-orbstack.sh`.
 - [release/BACKUP.md](release/BACKUP.md): nightly backup to a NAS, and restore
 - [release/NOTES.md](release/NOTES.md): known issues and design notes for the core (crash fixes)
 - [CHANGELOG.md](CHANGELOG.md): releases of this fork; upstream's older changelog is kept at the bottom
-- [DEVELOPING.md](DEVELOPING.md): development setup (inherited from upstream, not re-checked)
 - [SECURITY.md](SECURITY.md): how to report a problem
 - Other repositories:
   [Gateway](https://github.com/craigmoyle/MyCasa-Gateway),
