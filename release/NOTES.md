@@ -3,6 +3,10 @@
 Known issues and design notes for the core service (`casaos`). The fixes in v0.4.19 are described in detail below.
 Release history is in [CHANGELOG.md](../CHANGELOG.md); how to update is in [UPDATING.md](UPDATING.md).
 
+## v0.4.31
+
+- Release set: UI v0.4.35 (features removed ahead of the Vue 3 migration, see CHANGELOG.md).
+
 ## v0.4.30
 
 - Release set: UI v0.4.34 and AppManagement v1.3.12 (installed version on app cards).
