@@ -13,6 +13,16 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.4.30] - 2026-12-30
+
+### App cards show the installed version
+
+- Each app card on the dashboard shows its version: the image tag when it is a version number, otherwise the version the
+  image declares. Apps with neither show nothing.
+
+Release set: core v0.4.30, UI v0.4.34, AppManagement v1.3.12. Unchanged: Gateway v0.4.18, MessageBus v0.4.19,
+UserService v0.4.19, LocalStorage v0.4.20, CLI v0.4.20, AppStore v0.4.5.
+
 ## [0.4.29] - 2026-12-30
 
 ### Security and dependency updates
