@@ -243,7 +243,8 @@ v_reboot() {
     eqv "$l: container id" "$(docker inspect -f '{{.Id}}' updatetest-app)" "$(cut -d' ' -f1 $SNAP/pre/container)"
     chk "$l: container running (Docker restart policy unless-stopped)" running
     eqv "$l: casaos -v" "$(casaos -v)" v0.4.30
-    eqv "$l: units started in dependency order" "$(journalctl -b -o short-monotonic -u casaos-gateway -u casaos-message-bus -u casaos-user-service -u casaos-local-storage -u casaos-app-management --no-pager | grep -E 'systemd\[1\]: Started' | sed -E 's/.*Started (casaos-[a-z-]+)\.service.*/\1/' | paste -sd' ' -)" 'casaos-gateway casaos-message-bus casaos-user-service casaos-local-storage casaos-app-management'
+    # OrbStack machines share a kernel, so "-b" spans earlier restarts: look at the last five starts only.
+    eqv "$l: units started in dependency order" "$(journalctl -b -o short-monotonic -u casaos-gateway -u casaos-message-bus -u casaos-user-service -u casaos-local-storage -u casaos-app-management --no-pager | grep -E 'systemd\[1\]: Started' | sed -E 's/.*Started (casaos-[a-z-]+)\.service.*/\1/' | tail -n 5 | paste -sd' ' -)" 'casaos-gateway casaos-message-bus casaos-user-service casaos-local-storage casaos-app-management'
     T=$(login | tokof)
     chk "$l: login works" test -n "$T"
     echo "INFO container StartedAt after reboot: $(docker inspect -f '{{.State.StartedAt}}' updatetest-app)"
