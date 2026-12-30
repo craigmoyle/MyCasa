@@ -15,8 +15,8 @@
     {
       "key": "message-bus",
       "repo": "MyCasa-MessageBus",
-      "tag": "v0.4.18",
-      "asset": "linux-amd64-casaos-message-bus-v0.4.18.tar.gz",
+      "tag": "v0.4.19",
+      "asset": "linux-amd64-casaos-message-bus-v0.4.19.tar.gz",
       "service": "casaos-message-bus.service"
     },
     {
@@ -36,28 +36,28 @@
     {
       "key": "app-management",
       "repo": "MyCasa-AppManagement",
-      "tag": "v1.3.10",
-      "asset": "linux-amd64-casaos-app-management-v1.3.10.tar.gz",
+      "tag": "v1.3.11",
+      "asset": "linux-amd64-casaos-app-management-v1.3.11.tar.gz",
       "service": "casaos-app-management.service"
     },
     {
       "key": "casaos",
       "repo": "MyCasa",
-      "tag": "v0.4.28",
-      "asset": "linux-amd64-casaos-v0.4.28.tar.gz",
+      "tag": "v0.4.29",
+      "asset": "linux-amd64-casaos-v0.4.29.tar.gz",
       "service": "casaos.service"
     },
     {
       "key": "cli",
       "repo": "MyCasa-CLI",
-      "tag": "v0.4.19",
-      "asset": "linux-amd64-casaos-cli-v0.4.19.tar.gz"
+      "tag": "v0.4.20",
+      "asset": "linux-amd64-casaos-cli-v0.4.20.tar.gz"
     },
     {
       "key": "ui",
       "repo": "MyCasa-UI",
-      "tag": "v0.4.32",
-      "asset": "linux-all-casaos-v0.4.32.tar.gz"
+      "tag": "v0.4.33",
+      "asset": "linux-all-casaos-v0.4.33.tar.gz"
     },
     {
       "key": "appstore",

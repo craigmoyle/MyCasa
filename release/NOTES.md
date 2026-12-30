@@ -3,6 +3,11 @@
 Known issues and design notes for the core service (`casaos`). The fixes in v0.4.19 are described in detail below.
 Release history is in [CHANGELOG.md](../CHANGELOG.md); how to update is in [UPDATING.md](UPDATING.md).
 
+## v0.4.29
+
+- Release set: UI v0.4.33, MessageBus v0.4.19, AppManagement v1.3.11, CLI v0.4.20. Dependency updates and unused
+  files removed. This is the fallback release before the Vue 3 work.
+
 ## v0.4.28
 
 - Release set only (the core has no code change besides its version): UI v0.4.32, which closes the dashboard progress card

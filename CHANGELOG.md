@@ -13,6 +13,18 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.4.29] - 2026-12-30
+
+### Security and dependency updates
+
+- Web UI: rebuilt on Node 24, with updated HTML sanitizer and other packages.
+- The carousels on the dashboard and in the App Store are now built in. You can no longer drag them with a mouse;
+  arrows, dots, trackpad and touch work as before.
+- WebSocket library updated in the core, message bus, app management and CLI (GHSA-w67g-5rqw-f597).
+
+Release set: core v0.4.29, UI v0.4.33, MessageBus v0.4.19, AppManagement v1.3.11, CLI v0.4.20. Unchanged: Gateway
+v0.4.18, UserService v0.4.19, LocalStorage v0.4.20, AppStore v0.4.5.
+
 ## [0.4.28] - 2026-12-26
 
 ### The "Installing" card goes away after an update
