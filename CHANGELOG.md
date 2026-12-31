@@ -13,6 +13,14 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.4.33] - 2026-12-31
+
+### The web UI is built with Vite
+
+- Internal change ahead of Vue 3; nothing should look different. The oldest supported Safari is now version 14.
+
+Release set: core v0.4.33, UI v0.4.37. Everything else is unchanged.
+
 ## [0.4.32] - 2026-12-31
 
 ### Internal changes ahead of the move to Vue 3

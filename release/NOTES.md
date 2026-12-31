@@ -3,6 +3,10 @@
 Known issues and design notes for the core service (`casaos`). The fixes in v0.4.19 are described in detail below.
 Release history is in [CHANGELOG.md](../CHANGELOG.md); how to update is in [UPDATING.md](UPDATING.md).
 
+## v0.4.33
+
+- Release set: UI v0.4.37 (built with Vite, ahead of the Vue 3 migration).
+
 ## v0.4.32
 
 - Release set: UI v0.4.36 (add-ons replaced ahead of the Vue 3 migration).
