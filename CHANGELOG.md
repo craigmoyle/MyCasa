@@ -13,6 +13,15 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.4.32] - 2026-12-31
+
+### Internal changes ahead of the move to Vue 3
+
+- Several web UI add-ons are replaced by the browser's own features or small local code. Some panels now resize without
+  an animation, and a few tooltips look slightly different.
+
+Release set: core v0.4.32, UI v0.4.36. Everything else is unchanged.
+
 ## [0.4.31] - 2026-12-30
 
 ### A smaller web UI, ahead of the move to Vue 3
