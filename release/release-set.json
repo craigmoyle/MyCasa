@@ -43,8 +43,8 @@
     {
       "key": "casaos",
       "repo": "MyCasa",
-      "tag": "v0.4.31",
-      "asset": "linux-amd64-casaos-v0.4.31.tar.gz",
+      "tag": "v0.4.32",
+      "asset": "linux-amd64-casaos-v0.4.32.tar.gz",
       "service": "casaos.service"
     },
     {
@@ -56,8 +56,8 @@
     {
       "key": "ui",
       "repo": "MyCasa-UI",
-      "tag": "v0.4.35",
-      "asset": "linux-all-casaos-v0.4.35.tar.gz"
+      "tag": "v0.4.36",
+      "asset": "linux-all-casaos-v0.4.36.tar.gz"
     },
     {
       "key": "appstore",
