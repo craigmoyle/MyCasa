@@ -2,7 +2,7 @@
 
 All notable changes to MyCasa are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). Versions follow the CasaOS numbering (the next patch above the
-highest upstream tag), not a strict reading of [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+highest upstream tag) up to 0.4.33; 0.5.0 marks the web UI's move to Vue 3. They are not a strict reading of [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 This file covers the core (`MyCasa`, the `casaos` service) and the release set `update.sh` installs. Each component has its
 own version. The set at any release is in [release/release-set.json](release/release-set.json).
@@ -12,6 +12,16 @@ v0.4.9-alpha4 (reports 0.4.8), MessageBus v0.4.4-3-alpha2 (0.4.4), UserService v
 AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore v0.4.5.
 
 ## [Unreleased]
+
+## [0.5.0] - 2026-12-31
+
+### The web UI is now on Vue 3
+
+- Vue 2 is end of life. The web UI has moved to Vue 3; it is meant to look and behave as it did in 0.4.33.
+- The memory limit in an app's settings is now a plain slider.
+- If something on a screen misbehaves, `sudo bash update.sh --rollback` returns to the previous release.
+
+Release set: core v0.5.0, UI v0.5.0. Everything else is unchanged.
 
 ## [0.4.33] - 2026-12-31
 
