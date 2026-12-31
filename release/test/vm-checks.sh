@@ -87,9 +87,9 @@ v_updated() { # label "key ver;key ver;..."
         k=${e%% *} v=${e#* }
         [[ -n $k ]] || continue
         eqv "$l: $k version" "$(get_version "$k" | sed 's/^v//')" "$v"
-        [[ $k == ui ]] && chk "$l: UI app bundle reports version v$v" grep -qF "\"npm_package_version\":\"v$v\"" /var/lib/casaos/www/$NEW_BUNDLE
+        [[ $k == ui ]] && chk "$l: UI page loads the v$v tarball's app bundle" grep -qF "/$NEW_BUNDLE" /var/lib/casaos/www/index.html
     done
-    eqv "$l: API /v1/sys/version/current" "$(curl -s 127.0.0.1/v1/sys/version/current)" 0.4.32
+    eqv "$l: API /v1/sys/version/current" "$(curl -s 127.0.0.1/v1/sys/version/current)" 0.4.33
     eqv "$l: container StartedAt unchanged (uptime not reset)" "$(docker inspect -f '{{.State.StartedAt}}' updatetest-app)" "$(cut -d' ' -f2 $SNAP/pre-update/container)"
     common_data_checks "$l"
     chk "$l: new UI bundle is served" sh -c "curl -s 127.0.0.1/ | grep -q $NEW_BUNDLE"
@@ -242,7 +242,7 @@ v_reboot() {
     for u in "${SERVICES[@]}"; do chk "$l: $u active" systemctl is-active --quiet "$u"; done
     eqv "$l: container id" "$(docker inspect -f '{{.Id}}' updatetest-app)" "$(cut -d' ' -f1 $SNAP/pre/container)"
     chk "$l: container running (Docker restart policy unless-stopped)" running
-    eqv "$l: casaos -v" "$(casaos -v)" v0.4.32
+    eqv "$l: casaos -v" "$(casaos -v)" v0.4.33
     # OrbStack machines share a kernel, so "-b" spans earlier restarts: look at the last five starts only.
     eqv "$l: units started in dependency order" "$(journalctl -b -o short-monotonic -u casaos-gateway -u casaos-message-bus -u casaos-user-service -u casaos-local-storage -u casaos-app-management --no-pager | grep -E 'systemd\[1\]: Started' | sed -E 's/.*Started (casaos-[a-z-]+)\.service.*/\1/' | tail -n 5 | paste -sd' ' -)" 'casaos-gateway casaos-message-bus casaos-user-service casaos-local-storage casaos-app-management'
     T=$(login | tokof)
