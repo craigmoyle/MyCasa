@@ -25,27 +25,14 @@ import (
 type SharesService interface {
 	GetSharesList() (shares []model2.SharesDBModel)
 	GetSharesByPath(path string) (shares []model2.SharesDBModel)
-	GetSharesByName(name string) (shares []model2.SharesDBModel)
 	CreateShare(share model2.SharesDBModel)
 	DeleteShare(id string)
 	UpdateConfigFile()
 	InitSambaConfig()
-	DeleteShareByPath(path string)
 }
 
 type sharesStruct struct {
 	db *gorm.DB
-}
-
-func (s *sharesStruct) DeleteShareByPath(path string) {
-	s.db.Where("path LIKE ?", path+"%").Delete(&model.SharesDBModel{})
-	s.UpdateConfigFile()
-}
-
-func (s *sharesStruct) GetSharesByName(name string) (shares []model2.SharesDBModel) {
-	s.db.Select("anonymous,path,id").Where("name = ?", name).Find(&shares)
-
-	return
 }
 
 func (s *sharesStruct) GetSharesByPath(path string) (shares []model2.SharesDBModel) {

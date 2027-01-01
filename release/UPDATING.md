@@ -157,7 +157,7 @@ see [BACKUP.md](BACKUP.md).
   rolls back instead). No telemetry, nothing is piped into a shell at runtime.
 - Checksums are published next to the assets, so they catch corruption and partial downloads, not a compromised release. Review the
   release before updating if that matters to you.
-- Installs older than the 0.4 line (needing IceWhale's 0.3.x migration tools) are not supported: the update fails and rolls back.
+- Installs older than the 0.4 line (needing IceWhale's 0.3.x migration tools) are not supported: the update refuses or rolls back.
 - Test overrides: `CASAOS_LOCAL_ASSETS=/dir` (tarballs + `.sha256` in a directory instead of downloading),
   `CASAOS_RELEASE_BASE_URL=http://host:port` (default `https://github.com/craigmoyle`).
 - Tests: `release/test/lint.sh`, `release/test/unit.sh` (no root needed), `release/test/e2e-orbstack.sh` (OrbStack VMs, see header).

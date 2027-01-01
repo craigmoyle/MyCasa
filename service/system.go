@@ -1,11 +1,9 @@
 package service
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
-	net2 "net"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -18,30 +16,18 @@ import (
 
 	"github.com/IceWhaleTech/CasaOS-Common/utils/file"
 	"github.com/IceWhaleTech/CasaOS-Common/utils/logger"
-	"github.com/IceWhaleTech/CasaOS/common"
 	"github.com/IceWhaleTech/CasaOS/model"
 	"github.com/IceWhaleTech/CasaOS/pkg/config"
 	"github.com/IceWhaleTech/CasaOS/pkg/utils/common_err"
-	"github.com/IceWhaleTech/CasaOS/pkg/utils/httper"
-	"github.com/IceWhaleTech/CasaOS/pkg/utils/ip_helper"
-	"github.com/tidwall/gjson"
 	"go.uber.org/zap"
 
 	"github.com/shirou/gopsutil/v3/cpu"
-	"github.com/shirou/gopsutil/v3/disk"
-	"github.com/shirou/gopsutil/v3/host"
 	"github.com/shirou/gopsutil/v3/mem"
 	"github.com/shirou/gopsutil/v3/net"
 )
 
 type SystemService interface {
-	GetSystemConfigDebug() []string
 	GetCasaOSLogs(lineNumber int) string
-	UpdateAssist()
-	UpSystemPort(port string)
-	GetTimeZone() string
-	UpAppOrderFile(str, id string)
-	GetAppOrderFile(id string) []byte
 	GetNet(physics bool) []string
 	GetNetInfo() []net.IOCountersStat
 	GetCpuCoreNum() int
@@ -49,12 +35,8 @@ type SystemService interface {
 	GetMemInfo() map[string]interface{}
 	GetCpuInfo() []cpu.InfoStat
 	GetDirPath(path string) ([]model.Path, error)
-	GetDirPathOne(path string) (m model.Path)
 	GetNetState(name string) string
-	GetDiskInfo() *disk.UsageStat
-	GetSysInfo() host.InfoStat
 	GetDeviceTree() string
-	GetDeviceInfo() model.DeviceInfo
 	CreateFile(path string) (int, error)
 	RenameFile(oldF, newF string) (int, error)
 	MkdirAll(path string) (int, error)
@@ -63,117 +45,8 @@ type SystemService interface {
 	GetMacAddress() (string, error)
 	SystemReboot() error
 	SystemShutdown() error
-	GetSystemEntry() string
-	GenreateSystemEntry()
 }
 type systemService struct{}
-
-func (c *systemService) GetDeviceInfo() model.DeviceInfo {
-	m := model.DeviceInfo{}
-	m.OS_Version = common.VERSION
-	err, portStr := MyService.Gateway().GetPort()
-	if err != nil {
-		m.Port = 80
-	} else {
-		port := gjson.Get(portStr, "data")
-		if len(port.Raw) == 0 {
-			m.Port = 80
-		} else {
-			p, err := strconv.Atoi(port.Raw)
-			if err != nil {
-				m.Port = 80
-			} else {
-				m.Port = p
-			}
-		}
-	}
-	allIpv4 := ip_helper.GetDeviceAllIPv4()
-	ip := []string{}
-	nets := MyService.System().GetNet(true)
-	for _, n := range nets {
-		if v, ok := allIpv4[n]; ok {
-			{
-				ip = append(ip, v)
-			}
-		}
-	}
-
-	m.LanIpv4 = ip
-	h, err := host.Info() /*  */
-	if err == nil {
-		m.DeviceName = h.Hostname
-	}
-	mb := model.BaseInfo{}
-
-	err = json.Unmarshal(file.ReadFullFile(config.AppInfo.DBPath+"/baseinfo.conf"), &mb)
-	if err == nil {
-		m.Hash = mb.Hash
-	}
-
-	osRelease, _ := file.ReadOSRelease()
-	m.DeviceModel = osRelease["MODEL"]
-	m.DeviceSN = osRelease["SN"]
-	res := httper.Get("http://127.0.0.1:"+strconv.Itoa(m.Port)+"/v1/users/status", nil)
-	init := gjson.Get(res, "data.initialized")
-	m.Initialized, _ = strconv.ParseBool(init.Raw)
-
-	return m
-}
-
-func (c *systemService) GenreateSystemEntry() {
-	modelsPath := "/var/lib/casaos/www/modules"
-	entryFileName := "entry.json"
-	entryFilePath := filepath.Join(config.AppInfo.DBPath, "db", entryFileName)
-	file.IsNotExistCreateFile(entryFilePath)
-
-	dir, err := os.ReadDir(modelsPath)
-	if err != nil {
-		logger.Error("read dir error", zap.Error(err))
-		return
-	}
-	json := "["
-	for _, v := range dir {
-		data, err := os.ReadFile(filepath.Join(modelsPath, v.Name(), entryFileName))
-		if err != nil {
-			logger.Error("read entry file error", zap.Error(err))
-			continue
-		}
-		json += string(data) + ","
-	}
-	json = strings.TrimRight(json, ",")
-	json += "]"
-	err = os.WriteFile(entryFilePath, []byte(json), 0o666)
-	if err != nil {
-		logger.Error("write entry file error", zap.Error(err))
-		return
-	}
-}
-
-func (c *systemService) GetSystemEntry() string {
-	modelsPath := "/var/lib/casaos/www/modules"
-	entryFileName := "entry.json"
-	dir, err := os.ReadDir(modelsPath)
-	if err != nil {
-		logger.Error("read dir error", zap.Error(err))
-		return ""
-	}
-	json := "["
-	for _, v := range dir {
-		data, err := os.ReadFile(filepath.Join(modelsPath, v.Name(), entryFileName))
-		if err != nil {
-			logger.Error("read entry file error", zap.Error(err))
-			continue
-		}
-		json += string(data) + ","
-	}
-	json = strings.TrimRight(json, ",")
-	json += "]"
-	if err != nil {
-		logger.Error("write entry file error", zap.Error(err))
-		return ""
-	}
-	return json
-}
 
 func (c *systemService) GetMacAddress() (string, error) {
 	interfaces, err := net.Interfaces()
@@ -243,41 +116,12 @@ func (c *systemService) GetDeviceTree() string {
 	}
 }
 
-func (c *systemService) GetSysInfo() host.InfoStat {
-	info, _ := host.Info()
-	return *info
-}
-
-func (c *systemService) GetDiskInfo() *disk.UsageStat {
-	path := "/"
-	if runtime.GOOS == "windows" {
-		path = "C:"
-	}
-	diskInfo, _ := disk.Usage(path)
-	diskInfo.UsedPercent, _ = strconv.ParseFloat(fmt.Sprintf("%.1f", diskInfo.UsedPercent), 64)
-	diskInfo.InodesUsedPercent, _ = strconv.ParseFloat(fmt.Sprintf("%.1f", diskInfo.InodesUsedPercent), 64)
-	return diskInfo
-}
-
 func (c *systemService) GetNetState(name string) string {
 	if output, err := command.OnlyExec("source " + config.AppInfo.ShellPath + "/helper.sh ;CatNetCardState " + name); err != nil {
 		return ""
 	} else {
 		return output
 	}
-}
-
-func (c *systemService) GetDirPathOne(path string) (m model.Path) {
-	f, err := os.Stat(path)
-	if err != nil {
-		return
-	}
-	m.IsDir = f.IsDir()
-	m.Name = f.Name()
-	m.Path = path
-	m.Size = f.Size()
-	m.Date = f.ModTime()
-	return
 }
 
 func (c *systemService) GetDirPath(path string) ([]model.Path, error) {
@@ -369,42 +213,6 @@ func (c *systemService) GetNet(physics bool) []string {
 	}
 }
 
-func (s *systemService) UpdateAssist() {
-	command.ExecResultStrArray("source " + config.AppInfo.ShellPath + "/assist.sh")
-}
-
-func (s *systemService) GetTimeZone() string {
-	if output, err := command.OnlyExec("source " + config.AppInfo.ShellPath + "/helper.sh ;GetTimeZone"); err != nil {
-		return ""
-	} else {
-		return output
-	}
-}
-
-func (s *systemService) GetSystemConfigDebug() []string {
-	if output, err := command.OnlyExec("source " + config.AppInfo.ShellPath + "/helper.sh ;GetSysInfo"); err != nil {
-		return []string{}
-	} else {
-		return strings.Split(output, "\n")
-	}
-}
-
-func (s *systemService) UpAppOrderFile(str, id string) {
-	file.WriteToPath([]byte(str), config.AppInfo.DBPath+"/"+id, "app_order.json")
-}
-
-func (s *systemService) GetAppOrderFile(id string) []byte {
-	return file.ReadFullFile(config.AppInfo.UserDataPath + "/" + id + "/app_order.json")
-}
-
-func (s *systemService) UpSystemPort(port string) {
-	if len(port) > 0 && port != config.ServerInfo.HttpPort {
-		config.Cfg.Section("server").Key("HttpPort").SetValue(port)
-		config.ServerInfo.HttpPort = port
-	}
-	config.Cfg.SaveTo(config.SystemConfigInfo.ConfigPath)
-}
-
 func (s *systemService) GetCasaOSLogs(lineNumber int) string {
 	file, err := os.Open(filepath.Join(config.AppInfo.LogPath, fmt.Sprintf("%s.%s",
 		config.AppInfo.LogSaveName,
@@ -420,22 +228,6 @@ func (s *systemService) GetCasaOSLogs(lineNumber int) string {
 	}
 
 	return string(content)
-}
-
-func GetDeviceAllIP() []string {
-	var address []string
-	addrs, err := net2.InterfaceAddrs()
-	if err != nil {
-		return address
-	}
-	for _, a := range addrs {
-		if ipNet, ok := a.(*net2.IPNet); ok && !ipNet.IP.IsLoopback() {
-			if ipNet.IP.To16() != nil {
-				address = append(address, ipNet.IP.String())
-			}
-		}
-	}
-	return address
 }
 
 // find thermal_zone of cpu.

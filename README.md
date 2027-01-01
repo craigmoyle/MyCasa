@@ -16,9 +16,7 @@ The other components live in their own repositories, listed [below](#components)
 - Tested: `update.sh` end to end on an OrbStack Debian 12 amd64 machine cloned from a real CasaOS install (update, reboot,
   rollback, update again, no-op update, injected failures), the Go unit tests of each component, and a headless-browser
   smoke test of the UI.
-- Not tested: Ubuntu, any other distribution, any non-amd64 hardware, a fresh install on a clean machine, internet exposure,
-  and Google Drive, OneDrive or Dropbox storage (the published binary is built without the OAuth credentials those need,
-  so I expect them not to work).
+- Not tested: Ubuntu, any other distribution, any non-amd64 hardware, a fresh install on a clean machine, internet exposure.
 
 ## How it differs from upstream CasaOS
 

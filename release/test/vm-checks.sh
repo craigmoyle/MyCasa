@@ -122,9 +122,9 @@ v_features() {
     chk "$l: updates body is JSON with data" sh -c "curl -s -m 8 127.0.0.1/v2/app_management/compose/updates -H 'Authorization: $T' | python3 -c 'import json,sys;d=json.load(sys.stdin);assert isinstance(d,dict)'"
     pid0=$(systemctl show -p MainPID --value casaos)
     for _ in 1 2 3; do
-        c=$(curl -s -m 8 -o /dev/null -w '%{http_code}' 127.0.0.1/v1/file/ws -H "Authorization: $T")
+        c=$(curl -s -m 8 -o /dev/null -w '%{http_code}' 127.0.0.1/v1/sys/wsssh -H "Authorization: $T")
     done
-    eqv "$l: plain GET /v1/file/ws (token, via gateway) -> 400" "$c" 400
+    eqv "$l: plain GET /v1/sys/wsssh (token, via gateway) -> 400" "$c" 400
     sleep 1
     pid1=$(systemctl show -p MainPID --value casaos)
     eqv "$l: casaos kept its PID after the bad WebSocket GETs (no crash)" "$pid1" "$pid0"
@@ -139,7 +139,6 @@ v_fixes() {
     since=$(date '+%Y-%m-%d %H:%M:%S')
     # the requests a browser makes with the token (and the terminal password) in the URL; none must reach the journal
     curl -s -m 3 -o /dev/null "http://127.0.0.1/v2/message_bus/event/casaos?token=$T" -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ=='
-    curl -s -m 5 -o /dev/null "http://127.0.0.1/v1/file/ws?token=$T"
     curl -s -m 8 -o /dev/null "http://127.0.0.1/v1/sys/wsssh?token=$T&username=root&password=canary-pw-9f3&port=22" -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ=='
     curl -s -m 5 -o /dev/null "http://127.0.0.1/v1/container/nonexistent/terminal?token=$T" -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ=='
     sleep 2

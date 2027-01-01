@@ -13,6 +13,12 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+### Removed
+
+- Backend code for features the web UI no longer has: Google Drive, Dropbox and OneDrive storage, Drop file transfer,
+  search, and API routes nothing calls. A cloud drive added earlier is no longer mounted at start (its files in the cloud
+  and `rclone.conf` are not touched).
+
 ## [0.5.3] - 2027-01-01
 
 ### Security

@@ -90,7 +90,7 @@ func TestRouterLogsNoToken(t *testing.T) {
 		init func() http.Handler
 		path string
 	}{
-		"v1": {InitV1Router, "/ping"},
+		"v1": {InitV1Router, "/v1/sys/version/current"},
 		"v2": {InitV2Router, V2APIPath + "/no-such-route"},
 	}
 	for name, r := range routers {

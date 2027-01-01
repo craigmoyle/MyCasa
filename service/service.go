@@ -14,7 +14,6 @@ import (
 	"github.com/IceWhaleTech/CasaOS-Common/external"
 	"github.com/IceWhaleTech/CasaOS/codegen/message_bus"
 	"github.com/IceWhaleTech/CasaOS/pkg/config"
-	"github.com/gorilla/websocket"
 	"github.com/patrickmn/go-cache"
 	"gorm.io/gorm"
 )
@@ -25,24 +24,15 @@ var (
 	MyService Repository
 )
 
-var (
-	WebSocketConns []*websocket.Conn
-	SocketRun      bool
-)
-
 type Repository interface {
 	Casa() CasaService
 	Connections() ConnectionsService
 	Gateway() external.ManagementService
 	Health() HealthService
 	Notify() NotifyServer
-	Rely() RelyService
 	Shares() SharesService
 	System() SystemService
-	Storage() StorageService
 	MessageBus() *message_bus.ClientWithResponses
-	Peer() PeerService
-	Other() OtherService
 }
 
 func NewService(db *gorm.DB, RuntimePath string) Repository {
@@ -56,42 +46,21 @@ func NewService(db *gorm.DB, RuntimePath string) Repository {
 		connections: NewConnectionsService(db),
 		gateway:     gatewayManagement,
 		notify:      NewNotifyService(db),
-		rely:        NewRelyService(db),
 		system:      NewSystemService(),
 		health:      NewHealthService(),
 		shares:      NewSharesService(db),
-		storage:     NewStorageService(),
-		other:       NewOtherService(),
-
-		peer: NewPeerService(db),
 	}
 }
 
 type store struct {
-	peer        PeerService
 	db          *gorm.DB
 	casa        CasaService
 	notify      NotifyServer
-	rely        RelyService
 	system      SystemService
 	shares      SharesService
 	connections ConnectionsService
 	gateway     external.ManagementService
-	storage     StorageService
 	health      HealthService
-	other       OtherService
-}
-
-func (c *store) Storage() StorageService {
-	return c.storage
-}
-
-func (c *store) Peer() PeerService {
-	return c.peer
-}
-
-func (c *store) Other() OtherService {
-	return c.other
 }
 
 func (c *store) Gateway() external.ManagementService {
@@ -104,10 +73,6 @@ func (s *store) Connections() ConnectionsService {
 
 func (s *store) Shares() SharesService {
 	return s.shares
-}
-
-func (c *store) Rely() RelyService {
-	return c.rely
 }
 
 func (c *store) System() SystemService {

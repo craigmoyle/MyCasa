@@ -13,7 +13,7 @@ import (
 // Run with -race: the handlers used to share a package-level conn/err between requests.
 func TestWebSocketHandlersRejectPlainHTTP(t *testing.T) {
 	h := InitV1Router()
-	for _, path := range []string{"/v1/file/ws", "/v1/sys/wsssh"} {
+	for _, path := range []string{"/v1/sys/wsssh"} {
 		t.Run(path, func(t *testing.T) {
 			if _, err := exec.LookPath("ssh"); err != nil && path == "/v1/sys/wsssh" {
 				t.Skip("WsSsh answers before upgrading when ssh is not installed")
@@ -23,7 +23,7 @@ func TestWebSocketHandlersRejectPlainHTTP(t *testing.T) {
 				wg.Add(1)
 				go func() {
 					defer wg.Done()
-					req := httptest.NewRequest(http.MethodGet, path+"?peer=x", nil)
+					req := httptest.NewRequest(http.MethodGet, path, nil)
 					req.RemoteAddr = "127.0.0.1:1234"
 					rec := httptest.NewRecorder()
 					h.ServeHTTP(rec, req)
