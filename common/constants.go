@@ -2,5 +2,5 @@ package common
 
 const (
 	SERVICENAME = "casaos"
-	VERSION     = "0.5.4"
+	VERSION     = "0.5.5"
 )
