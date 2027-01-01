@@ -13,10 +13,18 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.5.3] - 2027-01-01
+
+### Security
+
+- The Gateway passes clients' addresses on correctly, so every network connection needs to log in. Update soon.
+
 ### Changed
 
 - `backup.sh` leaves out the contents of `/DATA/AppData/plex-transcode` and stops no app for it. Installed copies
   need the refresh command in [release/BACKUP.md](release/BACKUP.md).
+
+Release set: core v0.5.3, Gateway v0.4.19. Everything else is unchanged.
 
 ## [0.5.2] - 2027-01-01
 
