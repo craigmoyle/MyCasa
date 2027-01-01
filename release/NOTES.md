@@ -3,6 +3,10 @@
 Known issues and design notes for the core service (`casaos`). The fixes in v0.4.19 are described in detail below.
 Release history is in [CHANGELOG.md](../CHANGELOG.md); how to update is in [UPDATING.md](UPDATING.md).
 
+## v0.5.4
+
+- Unused code removed across all components (UI v0.5.2, core v0.5.4).
+
 ## v0.5.3
 
 - Security: core v0.5.3 ships Gateway v0.4.19; every network connection needs to log in.
