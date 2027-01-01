@@ -13,6 +13,11 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+### Changed
+
+- `backup.sh` leaves out the contents of `/DATA/AppData/plex-transcode` and stops no app for it. Installed copies
+  need the refresh command in [release/BACKUP.md](release/BACKUP.md).
+
 ## [0.5.2] - 2027-01-01
 
 ### Fixed

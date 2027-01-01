@@ -59,6 +59,7 @@ Left out, because the apps regenerate them (the folder is kept, its contents are
 - `jellyfin/config/data/transcodes`
 - `plex/config/Library/Application Support/Plex Media Server/Cache`
 - `plex/config/Library/Application Support/Plex Media Server/Crash Reports`
+- `plex-transcode` (all temporary files, so no app is stopped for it)
 - `tautulli/config/cache`
 
 **Not saved:** media and anything else under `/DATA`, named Docker volumes, bind mounts outside `/DATA/AppData` (`plan` lists

@@ -30,7 +30,9 @@ MAX_AGE_H=36
 NOTICE_ID=42042042 # the disk "serial" of our dashboard notice; a number, so the card lists it first
 
 # Regenerable content, relative to /DATA/AppData. The folder itself is kept, what is in it is not.
+# A whole top-level folder listed here holds only temporary files, so no app is stopped for it.
 readonly EXCLUDES=(
+    "plex-transcode"
     "jellyfin/config/cache"
     "jellyfin/config/data/transcodes"
     "plex/config/Library/Application Support/Plex Media Server/Cache"
@@ -276,6 +278,12 @@ new_workdir() {
     WORK=$(mktemp -d "$R/var/tmp/mycasa-backup.XXXXXX") || die "Cannot create a staging directory."
 }
 
+is_scratch() { # app folder name
+    local e
+    for e in "${EXCLUDES[@]}"; do [[ $e == "$1" ]] && return 0; done
+    return 1
+}
+
 # one path component, and nothing that would break a line in the manifest
 safe_app_name() { [[ -n $1 && $1 != . && $1 != .. && $1 != */* && $1 != *[[:cntrl:]]* ]]; }
 
@@ -320,10 +328,10 @@ PY
 }
 
 archive_app() { # name; returns 1 with WHY set
-    local dir=$APPDATA/$1 need ids=() out=$WORK/app-$1.tar.zst rc=0 users
+    local dir=$APPDATA/$1 need ids=() out=$WORK/app-$1.tar.zst rc=0 users=""
     need=$(($(used_kb "$dir") + 524288))
     (($(free_kb "$WORK") >= need)) || { WHY="not enough free space in $R/var/tmp"; return 1; }
-    users=$(users_of "$dir") || { WHY="docker did not answer"; return 1; }
+    is_scratch "$1" || users=$(users_of "$dir") || { WHY="docker did not answer"; return 1; }
     [[ -n $users ]] && mapfile -t ids <<<"$users"
     if stop_containers ${ids[@]+"${ids[@]}"}; then
         tar_create "$out" "$R" "DATA/AppData/$1" || { rc=1 WHY="archiving failed"; }
@@ -455,6 +463,7 @@ cmd_plan() {
     while IFS= read -r -d '' path; do
         name=${path##*/}
         [[ -d $path && ! -L $path ]] || { say "  $name: file or link, copied as is (a link's target is NOT backed up)"; continue; }
+        if is_scratch "$name"; then say "  $name: temporary files, only the empty folder is saved; stops: nothing"; continue; fi
         users=$(users_of "$path") || die "docker did not answer"
         ids=$(for id in $users; do cname "$id"; done | tr '\n' ' ')
         say "  $name: $(($(used_kb "$path") / 1024)) MB; stops: ${ids:-nothing (no running container writes to it)}"

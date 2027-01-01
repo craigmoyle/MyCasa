@@ -527,10 +527,19 @@ P="$R/DATA/AppData/plex/config/Library/Application Support/Plex Media Server"
 mkdir -p "$P/Cache" "$P/Metadata"
 echo c >"$P/Cache/c"
 echo m >"$P/Metadata/m"
+S=$R/DATA/AppData/plex-transcode
+mkdir -p "$S/session" && echo t >"$S/session/seg.ts"
+echo "c5 plex true plex" >>"$D/containers"
+printf 'c5\tbind\ttrue\t%s\t\n' "$R/DATA/AppData/plex" "$S" >>"$D/mounts"
 run_bk run
 PL=$(zstd -dc "$DEST/$(last_run)/app-plex.tar.zst" | tar -tf -)
 has "plex metadata kept" "$PL" "Plex Media Server/Metadata/m"
 no "plex cache content excluded" grep -q 'Cache/c$' <<<"$PL"
+eq "plex stopped once, for its own folder only" "$(grep -c '^docker stop.*c5' "$D/log")" 1
+SL=$(zstd -dc "$DEST/$(last_run)/app-plex-transcode.tar.zst" | tar -tf -)
+eq "transcode: only the empty folder is saved" "$SL" "DATA/AppData/plex-transcode/"
+run_bk plan
+has "plan: nothing is stopped for the transcode folder" "$OUT" "plex-transcode: temporary files"
 
 new_box bare
 run_bk run
