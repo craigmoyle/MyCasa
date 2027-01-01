@@ -24,10 +24,10 @@ readonly COMPONENTS=(
     "message-bus|MyCasa-MessageBus|v0.4.19|linux-amd64-casaos-message-bus-v0.4.19.tar.gz"
     "user-service|MyCasa-UserService|v0.4.19|linux-amd64-casaos-user-service-v0.4.19.tar.gz"
     "local-storage|MyCasa-LocalStorage|v0.4.20|linux-amd64-casaos-local-storage-v0.4.20.tar.gz"
-    "app-management|MyCasa-AppManagement|v1.3.12|linux-amd64-casaos-app-management-v1.3.12.tar.gz"
-    "casaos|MyCasa|v0.5.1|linux-amd64-casaos-v0.5.1.tar.gz"
+    "app-management|MyCasa-AppManagement|v1.3.13|linux-amd64-casaos-app-management-v1.3.13.tar.gz"
+    "casaos|MyCasa|v0.5.2|linux-amd64-casaos-v0.5.2.tar.gz"
     "cli|MyCasa-CLI|v0.4.20|linux-amd64-casaos-cli-v0.4.20.tar.gz"
-    "ui|MyCasa-UI|v0.5.0|linux-all-casaos-v0.5.0.tar.gz"
+    "ui|MyCasa-UI|v0.5.1|linux-all-casaos-v0.5.1.tar.gz"
     "appstore|MyCasa-AppStore|v0.4.5|linux-all-appstore-v0.4.5.tar.gz"
 )
 

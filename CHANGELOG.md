@@ -13,6 +13,20 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.5.2] - 2027-01-01
+
+### Fixed
+
+- Starting or restarting an app recreates folders it mounts from `/tmp`. The system empties `/tmp` at every boot, which left such apps unable to start.
+- The new-drive card showed `NaN` for a blank drive, and showed an unmounted drive as full.
+
+### Changed
+
+- WebP pictures have thumbnails in the Files app.
+- Removed the links to awesome.casaos.io and the CasaOS wiki.
+
+Release set: core v0.5.2, UI v0.5.1, AppManagement v1.3.13. Everything else is unchanged.
+
 ## [0.5.1] - 2027-01-01
 
 ### Fixed
