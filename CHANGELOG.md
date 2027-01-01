@@ -13,6 +13,25 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.5.5] - 2027-01-01
+
+### Security
+
+- Pop-up messages can no longer run script, and apps and links open only web addresses. A crafted link could read your
+  login.
+- Files opened from the box cannot run script as the dashboard.
+- Store descriptions cannot add forms or restyle the page.
+
+### Fixed
+
+- Uninstalling an app deletes only its own `/DATA/AppData/<app>` folder. It could delete an unrelated folder whose
+  path matched the app's name, and a hand-made compose project's own folder.
+- Keeping an app's settings on uninstall now keeps its named volumes too.
+- Removing a plain container no longer deletes the host's `/config`.
+- Removing a disk keeps anything left in its mount folder.
+
+Release set: core v0.5.5, UI v0.5.3, AppManagement v1.3.15, LocalStorage v0.4.22. Everything else is unchanged.
+
 ## [0.5.4] - 2027-01-01
 
 ### Removed

@@ -3,6 +3,10 @@
 Known issues and design notes for the core service (`casaos`). The fixes in v0.4.19 are described in detail below.
 Release history is in [CHANGELOG.md](../CHANGELOG.md); how to update is in [UPDATING.md](UPDATING.md).
 
+## v0.5.5
+
+- Data-loss and script-injection fixes (UI v0.5.3, AppManagement v1.3.15, LocalStorage v0.4.22).
+
 ## v0.5.4
 
 - Unused code removed across all components (UI v0.5.2, core v0.5.4).
