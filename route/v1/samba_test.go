@@ -21,13 +21,6 @@ import (
 	"gotest.tools/assert"
 )
 
-func performRequest(r http.Handler, method, path string) *httptest.ResponseRecorder {
-	req, _ := http.NewRequest(method, path, nil)
-	w := httptest.NewRecorder()
-	r.ServeHTTP(w, req)
-	return w
-}
-
 // func TestHelloWorld(t *testing.T) {
 // 	// Build our expected body
 // 	body := gin.H{
@@ -56,7 +49,6 @@ func TestGetSambaSharesList(t *testing.T) {
 
 	ctrl := gomock.NewController(t)
 	defer ctrl.Finish()
-
 
 	executeWithContext := func() *httptest.ResponseRecorder {
 		response := httptest.NewRecorder()

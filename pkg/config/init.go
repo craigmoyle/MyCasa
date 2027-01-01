@@ -23,7 +23,6 @@ import (
 )
 
 var (
-	SysInfo = &model.SysInfoModel{}
 	AppInfo = &model.APPModel{
 		DBPath:       constants.DefaultDataPath,
 		LogPath:      constants.DefaultLogPath,

@@ -11,13 +11,6 @@
 # NETWORK: `go generate` (run only when codegen/ is missing) executes oapi-codegen@v1.12.4 via `go run`,
 # which needs the Go module proxy. Offline, pre-populate the module cache or provide codegen/ yourself.
 # The message-bus client is generated from the pinned api/message_bus/openapi.yaml (no download).
-#
-# CLOUD-DRIVE OAUTH (optional): the Google Drive / OneDrive / Dropbox storage drivers need an OAuth app.
-# Upstream baked IceWhale's credentials in from CI secrets. Here they come from the environment and
-# are EMPTY when unset: the binary builds and runs, but adding Google Drive / OneDrive / Dropbox
-# storage will not work until you build with your own OAuth app credentials:
-#   GoogleID GoogleSecret OneDriveID OneDriveSecret DropboxKey DropboxSecret
-# (Their redirect URI still points at IceWhale's cloudoauth.files.casaos.app relay, which you do not control.)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -30,11 +23,7 @@ NAME="linux-amd64-casaos-${VERSION}"
 
 [ -d codegen ] || go generate ./main.go
 
-D=github.com/IceWhaleTech/CasaOS/drivers
 LDFLAGS="-s -w -extldflags '-static' -X main.commit=${COMMIT} -X main.date=${DATE}"
-LDFLAGS+=" -X ${D}/google_drive.client_id=${GoogleID:-} -X ${D}/google_drive.client_secret=${GoogleSecret:-}"
-LDFLAGS+=" -X ${D}/onedrive.client_id=${OneDriveID:-} -X ${D}/onedrive.client_secret=${OneDriveSecret:-}"
-LDFLAGS+=" -X ${D}/dropbox.app_key=${DropboxKey:-} -X ${D}/dropbox.app_secret=${DropboxSecret:-}"
 
 rm -rf dist && mkdir -p "dist/stage"
 cp -a build dist/stage/build

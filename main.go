@@ -83,7 +83,6 @@ func init() {
 
 	route.InitFunction()
 
-	//service.MyService.System().GenreateSystemEntry()
 	///
 	//service.MountLists = make(map[string]*mountlib.MountPoint)
 	//configfile.Install()
@@ -132,19 +131,12 @@ func main() {
 	}
 	routers := []string{
 		"/v1/sys",
-		"/v1/port",
 		"/v1/file",
 		"/v1/folder",
 		"/v1/batch",
 		"/v1/image",
 		"/v1/samba",
 		"/v1/notify",
-		"/v1/driver",
-		"/v1/cloud",
-		"/v1/recover",
-		"/v1/other",
-		"/v1/zt",
-		"/v1/test",
 		route.V2APIPath,
 		route.V2DocPath,
 		route.V3FilePath,

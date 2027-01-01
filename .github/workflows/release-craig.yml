@@ -32,16 +32,7 @@ jobs:
       - name: Test
         run: go test -skip TestPorts ./...
 
-      # Cloud-drive OAuth credentials are optional repository secrets; when unset the Google Drive /
-      # OneDrive / Dropbox drivers are built without credentials (see release/build.sh).
       - name: Build tarball
-        env:
-          GoogleID: ${{ secrets.GoogleID }}
-          GoogleSecret: ${{ secrets.GoogleSecret }}
-          OneDriveID: ${{ secrets.OneDriveID }}
-          OneDriveSecret: ${{ secrets.OneDriveSecret }}
-          DropboxKey: ${{ secrets.DropboxKey }}
-          DropboxSecret: ${{ secrets.DropboxSecret }}
         run: release/build.sh
 
       - name: Upload to GitHub release

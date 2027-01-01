@@ -11,15 +11,12 @@
 package v1
 
 import (
-	"fmt"
 	"io/ioutil"
-	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/IceWhaleTech/CasaOS-Common/utils/logger"
-	"github.com/IceWhaleTech/CasaOS-Common/utils/systemctl"
 	"github.com/labstack/echo/v4"
 	"go.uber.org/zap"
 
@@ -30,28 +27,6 @@ import (
 	"github.com/IceWhaleTech/CasaOS/service"
 	model2 "github.com/IceWhaleTech/CasaOS/service/model"
 )
-
-// service
-
-func GetSambaStatus(ctx echo.Context) error {
-	if status, err := systemctl.IsServiceRunning("smbd"); err != nil || !status {
-		return ctx.JSON(http.StatusInternalServerError, model.Result{
-			Success: common_err.SERVICE_NOT_RUNNING,
-			Message: common_err.GetMsg(common_err.SERVICE_NOT_RUNNING),
-		})
-	}
-
-	needInit := true
-	if file.Exists("/etc/samba/smb.conf") {
-		str := file.ReadLine(1, "/etc/samba/smb.conf")
-		if strings.Contains(str, "# Copyright (c) 2021-2022 CasaOS Inc. All rights reserved.") {
-			needInit = false
-		}
-	}
-	data := make(map[string]string, 1)
-	data["need_init"] = fmt.Sprintf("%v", needInit)
-	return ctx.JSON(common_err.SUCCESS, model.Result{Success: common_err.SUCCESS, Message: common_err.GetMsg(common_err.SUCCESS), Data: data})
-}
 
 func GetSambaSharesList(ctx echo.Context) error {
 	shares := service.MyService.Shares().GetSharesList()
