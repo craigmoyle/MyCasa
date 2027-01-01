@@ -13,11 +13,18 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.5.4] - 2027-01-01
+
 ### Removed
 
+- Code nothing used, in every component. The features still in the web UI are unchanged.
 - Backend code for features the web UI no longer has: Google Drive, Dropbox and OneDrive storage, Drop file transfer,
-  search, and API routes nothing calls. A cloud drive added earlier is no longer mounted at start (its files in the cloud
-  and `rclone.conf` are not touched).
+  search, ZeroTier, and API routes nothing calls. A cloud drive added earlier is no longer mounted at start (its files
+  in the cloud and `rclone.conf` are not touched).
+- There is no API to delete the account and rerun first-time setup. The password reset still works.
+
+Release set: core v0.5.4, UI v0.5.2, Gateway v0.4.20, MessageBus v0.4.20, UserService v0.4.20, LocalStorage v0.4.21,
+AppManagement v1.3.14. CLI and AppStore are unchanged.
 
 ## [0.5.3] - 2027-01-01
 
