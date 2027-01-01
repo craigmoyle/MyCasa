@@ -13,6 +13,14 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.5.1] - 2027-01-01
+
+### Fixed
+
+- The Files app downloaded each picture in full after its thumbnail. Only the thumbnail is sent now.
+
+Release set: core v0.5.1. Everything else is unchanged.
+
 ## [0.5.0] - 2026-12-31
 
 ### The web UI is now on Vue 3

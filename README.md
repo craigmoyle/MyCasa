@@ -65,7 +65,7 @@ Versions are those in [release/release-set.json](release/release-set.json), whic
 
 | Repository | Version | What it does |
 |---|---|---|
-| [MyCasa](https://github.com/craigmoyle/MyCasa) | v0.5.0 | Core service: system info, file manager, shares; also `update.sh` and the release set |
+| [MyCasa](https://github.com/craigmoyle/MyCasa) | v0.5.1 | Core service: system info, file manager, shares; also `update.sh` and the release set |
 | [MyCasa-Gateway](https://github.com/craigmoyle/MyCasa-Gateway) | v0.4.18 | HTTP gateway; routes requests to the other services |
 | [MyCasa-MessageBus](https://github.com/craigmoyle/MyCasa-MessageBus) | v0.4.19 | Events and actions between services and the UI |
 | [MyCasa-UserService](https://github.com/craigmoyle/MyCasa-UserService) | v0.4.19 | Users, login and tokens |
