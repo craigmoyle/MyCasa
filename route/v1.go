@@ -91,7 +91,7 @@ func InitV1Router() http.Handler {
 		v1FileGroup := v1Group.Group("/file")
 		v1FileGroup.Use()
 		{
-			v1FileGroup.GET("", v1.GetDownloadSingleFile) // download/:path
+			v1FileGroup.GET("", v1.GetDownloadSingleFile, inertReply) // download/:path
 			v1FileGroup.POST("", v1.PostCreateFile)
 			v1FileGroup.PUT("", v1.PutFileContent)
 			v1FileGroup.PUT("/name", v1.RenamePath)
@@ -112,12 +112,12 @@ func InitV1Router() http.Handler {
 			v1BatchGroup.DELETE("", v1.DeleteFile) // file/delete
 			v1BatchGroup.DELETE("/:id/task", v1.DeleteOperateFileOrDir)
 			v1BatchGroup.POST("/task", v1.PostOperateFileOrDir) // file/operate
-			v1BatchGroup.GET("", v1.GetDownloadFile)
+			v1BatchGroup.GET("", v1.GetDownloadFile, inertReply)
 		}
 		v1ImageGroup := v1Group.Group("/image")
 		v1ImageGroup.Use()
 		{
-			v1ImageGroup.GET("", v1.GetFileImage)
+			v1ImageGroup.GET("", v1.GetFileImage, inertReply)
 		}
 		v1SambaGroup := v1Group.Group("/samba")
 		v1SambaGroup.Use()
