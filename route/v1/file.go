@@ -781,6 +781,7 @@ func GetFileImage(ctx echo.Context) error {
 			return ctx.JSON(common_err.SERVICE_ERROR, model.Result{Success: common_err.SERVICE_ERROR, Message: common_err.GetMsg(common_err.SERVICE_ERROR), Data: err.Error()})
 		}
 		ctx.Response().Writer.Write(f)
+		return nil
 	}
 	f, err := os.Open(path)
 	if err != nil {
