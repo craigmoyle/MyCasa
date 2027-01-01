@@ -13,6 +13,7 @@ import (
 	"github.com/disintegration/imaging"
 	"github.com/dsoprea/go-exif/v3"
 	exifcommon "github.com/dsoprea/go-exif/v3/common"
+	_ "golang.org/x/image/webp" // lets imaging.Open read WebP
 )
 
 func GetImage(path string, width, height int) ([]byte, error) {
@@ -80,7 +81,7 @@ func GetThumbnailByWebPhoto(path string, width, height int) ([]byte, error) {
 
 	f, err := imaging.FormatFromFilename(path)
 	if err != nil {
-		return nil, err
+		f = imaging.PNG // imaging cannot write this type (WebP), so the thumbnail is a PNG
 	}
 	buf := bytes.Buffer{}
 	imaging.Encode(&buf, img, f)

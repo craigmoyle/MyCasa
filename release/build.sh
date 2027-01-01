@@ -3,9 +3,9 @@
 # (upstream: goreleaser). amd64 only; the binary is not UPX-packed (so it is larger).
 #
 # Local, reproducible build:
-#   docker run --rm --platform linux/amd64 -e GOTOOLCHAIN=go1.26.12 -e GOFLAGS=-buildvcs=false \
-#     -e COMMIT="$(git rev-parse HEAD)" -e SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)" \
-#     -v "$PWD":/src -w /src golang:1 release/build.sh
+#   docker run --rm --platform linux/amd64 -e GOTOOLCHAIN=go1.26.12 -v "$PWD":/src -w /src golang:1 \
+#     bash -c 'git config --global --add safe.directory /src && release/build.sh'
+# From a clean clone of a release tag this gives the published file byte for byte (CI keeps Go's VCS stamp).
 # Output: dist/linux-amd64-casaos-<version>.tar.gz and .sha256
 #
 # NETWORK: `go generate` (run only when codegen/ is missing) executes oapi-codegen@v1.12.4 via `go run`,
