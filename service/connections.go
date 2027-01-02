@@ -71,8 +71,6 @@ func (s *connectionsStruct) MountSmaba(username, host, directory, port, mountPoi
 		fmt.Sprintf("username=%s,password=%s", username, password),
 	)
 	return err
-	// str := command2.ExecResultStr("source " + config.AppInfo.ShellPath + "/helper.sh ;MountCIFS " + username + " " + host + " " + directory + " " + port + " " + mountPoint + " " + password)
-	// return str
 }
 
 func (s *connectionsStruct) UnmountSmaba(mountPoint string) error {

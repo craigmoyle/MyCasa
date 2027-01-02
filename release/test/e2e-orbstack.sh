@@ -9,6 +9,7 @@
 #   casaos-update-seeded  stopped clone of the replica with a user, an app (busybox), /DATA file and custom config
 #   casaos-update-test    working clone of -seeded, recreated at the start of every scenario
 # Env: ASSETS=dir with the 9 release tarballs + .sha256 (default /tmp/upd/assets), NODE_IMAGE for the UI smoke test.
+# `main` step 2 downloads them from a mirror, so all but the core must be the published files: update.sh pins their SHA-256.
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../.."
 REPO=$PWD

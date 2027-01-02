@@ -13,6 +13,15 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+### Security
+
+- A refresh token (7 days) is no longer accepted as an access token by the core.
+- Network share passwords are no longer written to the journal.
+- Share names from a remote SMB server can no longer point outside `/mnt/<server>/`.
+- Backup and restore no longer import Python modules from the current folder, and restore refuses planted folders or links
+  under `/DATA`.
+- `update.sh` checks each component download (except the core) against a SHA-256 pinned in the script.
+
 ## [0.5.6] - 2027-01-02
 
 ### Security

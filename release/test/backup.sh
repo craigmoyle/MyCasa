@@ -103,6 +103,15 @@ if [[ -e $D/corruptdd && "$*" == *of=$DEST/*app-alpha* ]]; then
     for a in "$@"; do [[ $a == of=* ]] && printf 'X' >>"${a#of=}"; done
     exit 0
 fi
+if [[ -e $D/plant && "$*" == *if=$DEST/*.tar.zst* ]]; then
+    { read -r kind; read -r prefix; } <"$D/plant"
+    now=$(date +%s)
+    for i in $(seq 0 60); do
+        p=$prefix$(date -u -d "@$((now + i))" +%Y%m%dT%H%M%SZ)
+        if [[ $kind == link ]]; then ln -sfn "${D%/d}/trap" "$p"; else mkdir -p "$p"; fi
+    done
+    touch "$D/planted"
+fi
 exec /bin/dd "$@"
 EOF
 cat >"$T/stub/stat" <<'EOF'
@@ -350,6 +359,7 @@ echo damaged >"$R/var/lib/casaos/db/user.db"
 echo ui-v2 >"$R/var/lib/casaos/www/index.html"
 echo newer >"$A/alpha/config/settings"
 : >"$D/log"
+next_second # the folder for replaced data is named after the second, and must not exist yet
 run_bk restore "$ID" --yes
 eq "full restore exits 0" "$RC" 0
 [[ $RC == 0 ]] || echo "$OUT"
@@ -595,6 +605,54 @@ ok "a passing check removes an old dashboard notice" grep -q 'DELETE.*event/loca
 : >"$D/log"
 run_bk restore "$(last_run)" --core --yes
 ok "a restore removes the notice the restored database brought back" grep -q 'DELETE.*event/local_storage/42042042' "$D/log"
+
+# --- python must not import from the directory root happens to be in ----------------
+new_box planted
+mkdir -p "$BOX/cwd"
+for m in sqlite3 tarfile json; do
+    printf 'open("%s", "a").write(__name__)\nraise SystemExit(9)\n' "$BOX/planted-ran" >"$BOX/cwd/$m.py"
+done
+printf '{"name": "alpha", "services": {"web": {"image": "busybox"}}}' >"$D/config.json"
+pushd "$BOX/cwd" >/dev/null || exit 1
+run_bk run
+eq "planted module: backup still works" "$RC" 0
+: >"$D/containers"
+run_bk restore "$(last_run)" --yes
+eq "planted module: restore still works" "$RC" 0
+popd >/dev/null || exit 1
+no "planted module: never imported" test -e "$BOX/planted-ran"
+
+# --- planted names under /DATA -------------------------------------------------------
+# the names are made of the time of the restore: plant every one it could pick, once it is running
+plant() { # kind prefix
+    mkdir -p "$BOX/trap"
+    printf '%s\n' "$1" "$2" >"$D/plant"
+}
+for kind in link folder; do
+    for prefix in .mycasa-restore- AppData.pre-restore-; do
+        new_box "plant-$kind${prefix//./-}"
+        run_bk run
+        ID=$(last_run)
+        echo mine >"$R/DATA/AppData/bravo/b"
+        plant "$kind" "$R/DATA/$prefix"
+        run_bk restore "$ID" bravo --yes
+        eq "planted $kind $prefix: restore fails" "$RC" 1
+        ok "planted $kind $prefix: it was planted" test -e "$D/planted"
+        eq "planted $kind $prefix: data untouched" "$(cat "$R/DATA/AppData/bravo/b")" mine
+        eq "planted $kind $prefix: nothing written through it" "$(find "$BOX/trap" -mindepth 1 | wc -l | tr -d ' ')" 0
+        eq "planted $kind $prefix: apps running" "$(running)" "c1 c2 c3 c9 "
+    done
+done
+
+new_box appdatalink
+run_bk run
+ID=$(last_run)
+mv "$R/DATA/AppData" "$BOX/elsewhere" && ln -s "$BOX/elsewhere" "$R/DATA/AppData"
+echo mine >"$BOX/elsewhere/bravo/b"
+run_bk restore "$ID" bravo --yes
+eq "symlinked AppData: restore refused" "$RC" 1
+has "symlinked AppData: says why" "$OUT" "is a symlink"
+eq "symlinked AppData: data untouched" "$(cat "$BOX/elsewhere/bravo/b")" mine
 
 # --- install / uninstall -----------------------------------------------------------
 new_box inst

@@ -26,7 +26,7 @@ if command -v python3 >/dev/null; then
 import json
 d = json.load(open("release/release-set.json"))
 for c in d["components"]:
-    print("|".join([c["key"], c["repo"], c["tag"], c["asset"]]))
+    print("|".join([c["key"], c["repo"], c["tag"], c["asset"]] + ([c["sha256"]] if "sha256" in c else [])))
 PY
 )
     got=$(printf '%s\n' "${COMPONENTS[@]}")
@@ -37,8 +37,17 @@ PY
 else
     fail "python3 needed for manifest check"
 fi
-# no hashes pinned in the manifest
-no "manifest has no pinned sha256" grep -Eq '[0-9a-f]{64}' release/release-set.json
+# every component but the core (it cannot pin itself) has its sha256 pinned
+for c in "${COMPONENTS[@]}"; do
+    k=$(comp_field "$c" 0) pin=$(comp_field "$c" 4)
+    if [[ $k == casaos ]]; then
+        eq "no pin for the core" "$pin" ""
+    elif [[ $pin =~ ^[0-9a-f]{64}$ ]]; then
+        pass "$k has a pinned sha256"
+    else
+        fail "$k has a pinned sha256" "got '$pin' (run release/pin.sh)"
+    fi
+done
 # every asset name embeds its own tag and the amd64/all convention
 for c in "${COMPONENTS[@]}"; do
     k=$(comp_field "$c" 0) tag=$(comp_field "$c" 2) asset=$(comp_field "$c" 3)
@@ -66,6 +75,35 @@ no "verify_sha256 rejects a malformed checksum file" verify_sha256 "$T/a.tar.gz"
 : >"$T/a.tar.gz.sha256"
 no "verify_sha256 rejects an empty checksum file" verify_sha256 "$T/a.tar.gz"
 no "verify_sha256 rejects a missing checksum file" verify_sha256 "$T/none.tar.gz"
+
+# --- pinned sha256: a download must match the pin, whatever the .sha256 next to it says
+printf 'fake asset\n' >"$T/fake"
+fake=$(sha256sum "$T/fake" | awk '{print $1}')
+sed -E "s#\|[0-9a-f]{64}\"\$#|$fake\"#" update.sh >"$T/pinned.sh"
+fetch() { # script [local-assets-dir] : fetch_assets with a curl that serves the fake asset and its matching .sha256
+    CASAOS_UPDATE_SOURCE_ONLY=1 CASAOS_LOCAL_ASSETS=${2:-} CASAOS_RELEASE_BASE_URL=http://mirror.invalid T=$T bash -c '
+        source "$1"
+        curl() {
+            local out="" url="" a prev=""
+            for a in "$@"; do [[ $prev == -o ]] && out=$a; prev=$a url=$a; done
+            if [[ $url == *.sha256 ]]; then sha256sum <"$T/fake" >"$out"; else cp "$T/fake" "$out"; fi
+        }
+        WORK=$(mktemp -d "$T/work.XXXXXX")
+        fetch_assets' _ "$1" 2>&1
+}
+out=$(fetch "$T/pinned.sh"); rc=$?
+eq "downloads matching the pins are accepted (core without a pin)" "$rc" 0
+out=$(fetch ./update.sh); rc=$?
+eq "download that differs from its pin is refused" "$rc" 1
+has "refused download names the pin" "$out" "pinned"
+mkdir -p "$T/local"
+for c in "${COMPONENTS[@]}"; do
+    a=$(comp_field "$c" 3)
+    cp "$T/fake" "$T/local/$a"
+    echo "$fake  $a" >"$T/local/$a.sha256"
+done
+out=$(fetch ./update.sh "$T/local"); rc=$?
+eq "local assets are not checked against the pins" "$rc" 0
 
 # --- state file
 # STATE_FILE is readonly in update.sh; exercise state_get through a subshell using a patched copy

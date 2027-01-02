@@ -17,18 +17,19 @@ export LC_ALL=C
 
 # ---------------------------------------------------------------------------
 # The release set. Keep in sync with release/release-set.json (release/test/unit.sh checks).
-# key|repo|tag|asset
+# key|repo|tag|asset|pin   (pin: SHA-256 of the asset)
+# After changing a tag run release/pin.sh. The core (casaos) has no pin: its tarball contains this script's release.
 # ---------------------------------------------------------------------------
 readonly COMPONENTS=(
-    "gateway|MyCasa-Gateway|v0.4.20|linux-amd64-casaos-gateway-v0.4.20.tar.gz"
-    "message-bus|MyCasa-MessageBus|v0.4.20|linux-amd64-casaos-message-bus-v0.4.20.tar.gz"
-    "user-service|MyCasa-UserService|v0.4.21|linux-amd64-casaos-user-service-v0.4.21.tar.gz"
-    "local-storage|MyCasa-LocalStorage|v0.4.23|linux-amd64-casaos-local-storage-v0.4.23.tar.gz"
-    "app-management|MyCasa-AppManagement|v1.3.16|linux-amd64-casaos-app-management-v1.3.16.tar.gz"
+    "gateway|MyCasa-Gateway|v0.4.20|linux-amd64-casaos-gateway-v0.4.20.tar.gz|2d15f111f13365f1f6c818f5f39f2de983e4e7b5b3ae015df016f72d3e75fd27"
+    "message-bus|MyCasa-MessageBus|v0.4.20|linux-amd64-casaos-message-bus-v0.4.20.tar.gz|1143bd509150cb771e9f457f71dee9b4c584ddfb8d598d267e834ddebaf11641"
+    "user-service|MyCasa-UserService|v0.4.21|linux-amd64-casaos-user-service-v0.4.21.tar.gz|42bbe1b204e2ef2239c7a90fdb83da897d55775a27e7dd27a518a3c0a8df35d7"
+    "local-storage|MyCasa-LocalStorage|v0.4.23|linux-amd64-casaos-local-storage-v0.4.23.tar.gz|4f0f5baa5930b32af08d2d5d39d8dfe586d434bd9cb9bb15aadcae9d37593d8c"
+    "app-management|MyCasa-AppManagement|v1.3.16|linux-amd64-casaos-app-management-v1.3.16.tar.gz|c88ee2750f79cf0da56faeeb9951d83edcdda73f998533db284609027a17f6e3"
     "casaos|MyCasa|v0.5.6|linux-amd64-casaos-v0.5.6.tar.gz"
-    "cli|MyCasa-CLI|v0.4.20|linux-amd64-casaos-cli-v0.4.20.tar.gz"
-    "ui|MyCasa-UI|v0.5.4|linux-all-casaos-v0.5.4.tar.gz"
-    "appstore|MyCasa-AppStore|v0.4.5|linux-all-appstore-v0.4.5.tar.gz"
+    "cli|MyCasa-CLI|v0.4.20|linux-amd64-casaos-cli-v0.4.20.tar.gz|a4591a2d05a013c68a420065c8e360a2b1ca307065d23c1c009148842e7aab71"
+    "ui|MyCasa-UI|v0.5.4|linux-all-casaos-v0.5.4.tar.gz|1317dbee7a54c7b720a350bd3f49d0f96ab570cce2f3f4c15e54f9e68487175d"
+    "appstore|MyCasa-AppStore|v0.4.5|linux-all-appstore-v0.4.5.tar.gz|af34e785f43469666ef683c19de24fd60ee63ba365c82aedeeb5e1ff14245957"
 )
 
 # Same order as the official installer's CASA_SERVICES (start order); stop is the reverse.
@@ -92,7 +93,7 @@ YES=0 FORCE=0 MODE=update ROLLBACK_ID=""
 
 norm() { local v=${1//$'\r'/}; v=${v##[[:space:]]}; v=${v%%[[:space:]]}; echo "${v#v}"; }
 ver_gt() { [[ $(norm "$1") != "$(norm "$2")" && $(printf '%s\n%s\n' "$(norm "$1")" "$(norm "$2")" | sort -V | tail -n 1) == "$(norm "$1")" ]]; }
-comp_field() { local IFS='|'; local -a f; read -ra f <<<"$1"; echo "${f[$2]}"; } # 0 key 1 repo 2 tag 3 asset
+comp_field() { local IFS='|'; local -a f; read -ra f <<<"$1"; echo "${f[$2]:-}"; } # 0 key 1 repo 2 tag 3 asset 4 sha256
 comp_target() { local c; for c in "${COMPONENTS[@]}"; do [[ $(comp_field "$c" 0) == "$1" ]] && comp_field "$c" 2; done; }
 state_get() { [[ -f $STATE_FILE ]] && sed -n "s/^$1=//p" "$STATE_FILE" | tail -n 1 || true; }
 
@@ -233,6 +234,10 @@ fetch_assets() {
                 die "Download failed: $url.sha256"
         fi
         verify_sha256 "$WORK/assets/$asset" || die "Aborting: nothing has been changed."
+        # The .sha256 comes from the same place as the asset; the pin does not. Local assets are the operator's own.
+        if [[ -z $LOCAL_ASSETS && $key != casaos && $(sha256sum "$WORK/assets/$asset" | awk '{print $1}') != "$(comp_field "$c" 4)" ]]; then
+            die "$asset does not match the sha256 pinned in update.sh. Aborting: nothing has been changed."
+        fi
     done
     Show 0 "All ${#COMPONENTS[@]} assets downloaded and verified (sha256)."
 }
@@ -243,7 +248,7 @@ stage_assets() {
     mkdir -p "$WORK/stage"
     for c in "${COMPONENTS[@]}"; do
         asset=$(comp_field "$c" 3)
-        # Refuse absolute paths and ".." members (the checksum only protects against corruption).
+        # Refuse absolute paths and ".." members (the core and local assets have no pin).
         tar -tzf "$WORK/assets/$asset" >"$WORK/members.txt" || die "Cannot read $asset"
         if grep -qE '(^/|(^|/)\.\.(/|$))' "$WORK/members.txt"; then
             die "Unsafe path inside $asset; aborting (nothing changed)."

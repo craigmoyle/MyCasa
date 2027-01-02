@@ -12,12 +12,15 @@ package sqlite
 
 import (
 	"fmt"
+	"io"
+	"log"
 	"os"
 	"time"
 
 	model2 "github.com/IceWhaleTech/CasaOS/service/model"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
+	"gorm.io/gorm/logger"
 )
 
 var gdb *gorm.DB
@@ -39,6 +42,16 @@ func makePrivate(dir, dbFile string) error {
 	return os.Chmod(dbFile, 0o600)
 }
 
+// gormConfig is gorm's default logger without the values: it logs failed and slow statements, and the values of a
+// saved network share include its password.
+func gormConfig(out io.Writer) *gorm.Config {
+	return &gorm.Config{Logger: logger.New(log.New(out, "\r\n", log.LstdFlags), logger.Config{
+		SlowThreshold:        200 * time.Millisecond,
+		LogLevel:             logger.Warn,
+		ParameterizedQueries: true,
+	})}
+}
+
 func GetDb(dbPath string) *gorm.DB {
 	if gdb != nil {
 		return gdb
@@ -49,7 +62,7 @@ func GetDb(dbPath string) *gorm.DB {
 	if err := makePrivate(dbPath, dbPath+"/casaOS.db"); err != nil {
 		fmt.Println(err)
 	}
-	db, err := gorm.Open(sqlite.Open(dbPath+"/casaOS.db"), &gorm.Config{})
+	db, err := gorm.Open(sqlite.Open(dbPath+"/casaOS.db"), gormConfig(os.Stdout))
 	if err != nil {
 		panic("sqlite connect error")
 	}

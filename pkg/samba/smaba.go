@@ -12,6 +12,7 @@ package samba
 
 import (
 	"net"
+	"strings"
 
 	"github.com/hirochachacha/go-smb2"
 )
@@ -39,5 +40,16 @@ func GetSambaSharesList(host, port, username, password string) ([]string, error)
 	if err != nil {
 		return nil, err
 	}
-	return names, err
+	return safeShareNames(names), nil
+}
+
+// safeShareNames drops names the server could use to mount outside /mnt/<host>/.
+func safeShareNames(names []string) []string {
+	safe := []string{}
+	for _, n := range names {
+		if n != "" && n != "." && n != ".." && !strings.ContainsAny(n, `/\`) {
+			safe = append(safe, n)
+		}
+	}
+	return safe
 }

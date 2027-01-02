@@ -3,42 +3,47 @@
   "arch": "amd64",
   "baseUrl": "https://github.com/craigmoyle",
   "urlTemplate": "{baseUrl}/{repo}/releases/download/{tag}/{asset}",
-  "checksum": "each asset has a sibling {asset}.sha256 in the same release; update.sh verifies against it (no hashes are pinned here)",
+  "checksum": "each asset has a sibling {asset}.sha256 in the same release; downloads must also match the sha256 pinned here and in update.sh (all but casaos, which cannot pin itself; refill with release/pin.sh)",
   "components": [
     {
       "key": "gateway",
       "repo": "MyCasa-Gateway",
       "tag": "v0.4.20",
       "asset": "linux-amd64-casaos-gateway-v0.4.20.tar.gz",
-      "service": "casaos-gateway.service"
+      "service": "casaos-gateway.service",
+      "sha256": "2d15f111f13365f1f6c818f5f39f2de983e4e7b5b3ae015df016f72d3e75fd27"
     },
     {
       "key": "message-bus",
       "repo": "MyCasa-MessageBus",
       "tag": "v0.4.20",
       "asset": "linux-amd64-casaos-message-bus-v0.4.20.tar.gz",
-      "service": "casaos-message-bus.service"
+      "service": "casaos-message-bus.service",
+      "sha256": "1143bd509150cb771e9f457f71dee9b4c584ddfb8d598d267e834ddebaf11641"
     },
     {
       "key": "user-service",
       "repo": "MyCasa-UserService",
       "tag": "v0.4.21",
       "asset": "linux-amd64-casaos-user-service-v0.4.21.tar.gz",
-      "service": "casaos-user-service.service"
+      "service": "casaos-user-service.service",
+      "sha256": "42bbe1b204e2ef2239c7a90fdb83da897d55775a27e7dd27a518a3c0a8df35d7"
     },
     {
       "key": "local-storage",
       "repo": "MyCasa-LocalStorage",
       "tag": "v0.4.23",
       "asset": "linux-amd64-casaos-local-storage-v0.4.23.tar.gz",
-      "service": "casaos-local-storage.service"
+      "service": "casaos-local-storage.service",
+      "sha256": "4f0f5baa5930b32af08d2d5d39d8dfe586d434bd9cb9bb15aadcae9d37593d8c"
     },
     {
       "key": "app-management",
       "repo": "MyCasa-AppManagement",
       "tag": "v1.3.16",
       "asset": "linux-amd64-casaos-app-management-v1.3.16.tar.gz",
-      "service": "casaos-app-management.service"
+      "service": "casaos-app-management.service",
+      "sha256": "c88ee2750f79cf0da56faeeb9951d83edcdda73f998533db284609027a17f6e3"
     },
     {
       "key": "casaos",
@@ -51,19 +56,22 @@
       "key": "cli",
       "repo": "MyCasa-CLI",
       "tag": "v0.4.20",
-      "asset": "linux-amd64-casaos-cli-v0.4.20.tar.gz"
+      "asset": "linux-amd64-casaos-cli-v0.4.20.tar.gz",
+      "sha256": "a4591a2d05a013c68a420065c8e360a2b1ca307065d23c1c009148842e7aab71"
     },
     {
       "key": "ui",
       "repo": "MyCasa-UI",
       "tag": "v0.5.4",
-      "asset": "linux-all-casaos-v0.5.4.tar.gz"
+      "asset": "linux-all-casaos-v0.5.4.tar.gz",
+      "sha256": "1317dbee7a54c7b720a350bd3f49d0f96ab570cce2f3f4c15e54f9e68487175d"
     },
     {
       "key": "appstore",
       "repo": "MyCasa-AppStore",
       "tag": "v0.4.5",
-      "asset": "linux-all-appstore-v0.4.5.tar.gz"
+      "asset": "linux-all-appstore-v0.4.5.tar.gz",
+      "sha256": "af34e785f43469666ef683c19de24fd60ee63ba365c82aedeeb5e1ff14245957"
     }
   ],
   "serviceStartOrder": [

@@ -15,7 +15,7 @@ type ConnectionsDBModel struct {
 	Updated     int64  `gorm:"autoUpdateTime"`
 	Created     int64  `gorm:"autoCreateTime"`
 	Username    string `json:"username"`
-	Password    string `json:"password"`
+	Password    string `json:"-"` // never in a log or a reply
 	Host        string `json:"host"`
 	Port        string `json:"port"`
 	Status      string `json:"status"`
