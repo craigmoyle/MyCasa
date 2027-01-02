@@ -412,6 +412,7 @@ cmd_run() {
     check_dest
     timeout 60 docker info >/dev/null 2>&1 || die "Docker is not running."
     [[ -d $APPDATA && -d $R/etc/casaos && -d $R/var/lib/casaos ]] || die "$APPDATA, /etc/casaos or /var/lib/casaos is missing: restore them first."
+    [[ ! -L $APPDATA ]] || die "$APPDATA is a symlink, which is not followed: the backup would hold no apps."
     new_workdir
     local id name path paths=() failed=() loose=() need
     id=mycasa-$(date -u +%Y%m%dT%H%M%SZ)

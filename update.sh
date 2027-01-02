@@ -515,7 +515,9 @@ cmd_check() {
         done
     fi
     echo
-    if appstore_needs_switch; then
+    if [[ -f $APPSTORE_CONF && ! -r $APPSTORE_CONF ]]; then
+        Show 2 "App store: $APPSTORE_CONF is readable by root only; run --check with sudo to preview it."
+    elif appstore_needs_switch; then
         Show 2 "App store: an update would replace $APPSTORE_OLD / $APPSTORE_INTERIM with $APPSTORE_NEW in $APPSTORE_CONF (other entries kept)."
     else
         Show 2 "App store: $APPSTORE_CONF has no $APPSTORE_OLD / $APPSTORE_INTERIM entry (left as is)."

@@ -518,6 +518,12 @@ rm -rf "$R/DATA/AppData"
 run_bk run
 eq "missing AppData: fails instead of making an empty 'complete' backup" "$RC" 1
 
+new_box linkedappdata
+mv "$R/DATA/AppData" "$R/DATA/elsewhere"
+ln -s "$R/DATA/elsewhere" "$R/DATA/AppData"
+run_bk run
+eq "AppData is a symlink: fails instead of saving no apps and calling it complete" "$RC" 1
+
 new_box autoremove
 echo c1 >"$D/autoremove"
 run_bk run
