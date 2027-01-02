@@ -10,12 +10,12 @@ import (
 	"github.com/IceWhaleTech/CasaOS/codegen"
 
 	v2Route "github.com/IceWhaleTech/CasaOS/route/v2"
-	"github.com/deepmap/oapi-codegen/pkg/middleware"
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/openapi3filter"
 	echojwt "github.com/labstack/echo-jwt/v4"
 	"github.com/labstack/echo/v4"
 	echo_middleware "github.com/labstack/echo/v4/middleware"
+	middleware "github.com/oapi-codegen/echo-middleware"
 )
 
 var (
@@ -116,12 +116,27 @@ func InitV2Router() http.Handler {
 			// issue: https://github.com/deepmap/oapi-codegen/issues/514
 			return strings.Contains(c.Request().Header.Get(echo.HeaderContentType), "multipart/form-data")
 		},
-		Options: openapi3filter.Options{AuthenticationFunc: openapi3filter.NoopAuthenticationFunc},
+		Options:      openapi3filter.Options{AuthenticationFunc: openapi3filter.NoopAuthenticationFunc},
+		ErrorHandler: validationError,
+		// as before: leave the request body alone, and no warning for the spec's servers
+		DiscardValidatedValue: true,
+		SilenceServersWarning: true,
 	}))
 
 	codegen.RegisterHandlersWithBaseURL(e, appManagement, V2APIPath)
 
 	return e
+}
+
+// validationError keeps the status and message clients got before echo-middleware, which answers 404 and 405.
+func validationError(_ echo.Context, err *echo.HTTPError) error {
+	switch err.Code {
+	case http.StatusNotFound:
+		return echo.NewHTTPError(http.StatusBadRequest, err.Message)
+	case http.StatusMethodNotAllowed:
+		return echo.NewHTTPError(http.StatusBadRequest, "method not allowed")
+	}
+	return err
 }
 
 func InitV2DocRouter(docHTML string, docYAML string) http.Handler {
