@@ -11,14 +11,17 @@
 package service
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/IceWhaleTech/CasaOS-Common/utils/command"
+	"github.com/IceWhaleTech/CasaOS-Common/utils/logger"
 	"github.com/IceWhaleTech/CasaOS/pkg/config"
 	"github.com/IceWhaleTech/CasaOS/pkg/utils/file"
 	"github.com/IceWhaleTech/CasaOS/service/model"
 	model2 "github.com/IceWhaleTech/CasaOS/service/model"
+	"go.uber.org/zap"
 	"gorm.io/gorm"
 )
 
@@ -56,9 +59,15 @@ func (s *sharesStruct) DeleteShare(id string) {
 	s.UpdateConfigFile()
 }
 
+var sambaShareConf = "/etc/samba/smb.casa.conf"
+
+// UpdateConfigFile regenerates the share config and restarts Samba, if that changes anything.
 func (s *sharesStruct) UpdateConfigFile() {
 	shares := []model2.SharesDBModel{}
-	s.db.Select("anonymous,path").Find(&shares)
+	if err := s.db.Select("anonymous,path").Find(&shares).Error; err != nil {
+		logger.Error("failed to read shares", zap.Error(err)) // keep the config we have
+		return
+	}
 	// generated config file
 	configStr := ""
 	for _, share := range shares {
@@ -66,19 +75,21 @@ func (s *sharesStruct) UpdateConfigFile() {
 		configStr += `
 [` + dirName + `]
 comment = CasaOS share ` + dirName + `
-public = Yes
 path = ` + share.Path + `
 browseable = Yes
 read only = No
-guest ok = Yes
+guest ok = No
 create mask = 0777
 directory mask = 0777
 force user = root
 
 `
 	}
+	if old, _ := os.ReadFile(sambaShareConf); string(old) == configStr {
+		return
+	}
 	// write config file
-	file.WriteToPath([]byte(configStr), "/etc/samba", "smb.casa.conf")
+	file.WriteToPath([]byte(configStr), filepath.Dir(sambaShareConf), filepath.Base(sambaShareConf))
 	// restart samba
 	command.OnlyExec("source " + config.AppInfo.ShellPath + "/helper.sh ;RestartSMBD")
 }
