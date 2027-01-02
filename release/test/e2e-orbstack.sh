@@ -369,7 +369,7 @@ PY
     # (b) a service that fails to start after the update
     section "inject (b): user-service binary that exits 1 -> automatic rollback"
     local us_asset us_ver
-    us_asset=$(cd "$ASSETS" && ls linux-amd64-casaos-user-service-v*.tar.gz | head -n 1)
+    us_asset=$(cd "$ASSETS" && echo linux-amd64-casaos-user-service-v*.tar.gz) # the release set has one
     us_ver=${us_asset##*-service-}
     us_ver=${us_ver%.tar.gz}
     printf '#!/bin/sh\ncase "$1" in -v) echo %s; exit 0;; esac\necho broken >&2\nexit 1\n' "$us_ver" >"$WORKDIR/broken-bin"
