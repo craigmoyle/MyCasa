@@ -21,14 +21,14 @@ export LC_ALL=C
 # After changing a tag run release/pin.sh. The core (casaos) has no pin: its tarball contains this script's release.
 # ---------------------------------------------------------------------------
 readonly COMPONENTS=(
-    "gateway|MyCasa-Gateway|v0.4.20|linux-amd64-casaos-gateway-v0.4.20.tar.gz|2d15f111f13365f1f6c818f5f39f2de983e4e7b5b3ae015df016f72d3e75fd27"
-    "message-bus|MyCasa-MessageBus|v0.4.20|linux-amd64-casaos-message-bus-v0.4.20.tar.gz|1143bd509150cb771e9f457f71dee9b4c584ddfb8d598d267e834ddebaf11641"
-    "user-service|MyCasa-UserService|v0.4.21|linux-amd64-casaos-user-service-v0.4.21.tar.gz|42bbe1b204e2ef2239c7a90fdb83da897d55775a27e7dd27a518a3c0a8df35d7"
-    "local-storage|MyCasa-LocalStorage|v0.4.23|linux-amd64-casaos-local-storage-v0.4.23.tar.gz|4f0f5baa5930b32af08d2d5d39d8dfe586d434bd9cb9bb15aadcae9d37593d8c"
-    "app-management|MyCasa-AppManagement|v1.3.16|linux-amd64-casaos-app-management-v1.3.16.tar.gz|c88ee2750f79cf0da56faeeb9951d83edcdda73f998533db284609027a17f6e3"
-    "casaos|MyCasa|v0.5.6|linux-amd64-casaos-v0.5.6.tar.gz"
+    "gateway|MyCasa-Gateway|v0.4.21|linux-amd64-casaos-gateway-v0.4.21.tar.gz|7f3c5076b6d9deebf9316f77650e1dbe15885b6d22b509242d44e6e12869c9f4"
+    "message-bus|MyCasa-MessageBus|v0.4.21|linux-amd64-casaos-message-bus-v0.4.21.tar.gz|ba7d8abfbfd16e6754cc8269b2720c1e72ba369b6a1271e124bae80069c05c57"
+    "user-service|MyCasa-UserService|v0.4.22|linux-amd64-casaos-user-service-v0.4.22.tar.gz|2ee8aaa132c4eaaf2e5b7adddd123443773312500b69c520ca4564c0a0b1c585"
+    "local-storage|MyCasa-LocalStorage|v0.4.24|linux-amd64-casaos-local-storage-v0.4.24.tar.gz|313379d1273928471b6a197fd59a8e338fb2dd5ea6af0d8fafc47b3ca445e4bc"
+    "app-management|MyCasa-AppManagement|v1.3.17|linux-amd64-casaos-app-management-v1.3.17.tar.gz|a6bfee86de86fcdb1f520125c82e03b3ec44d49b7848c229a03a869a1d36f4f0"
+    "casaos|MyCasa|v0.5.7|linux-amd64-casaos-v0.5.7.tar.gz"
     "cli|MyCasa-CLI|v0.4.20|linux-amd64-casaos-cli-v0.4.20.tar.gz|a4591a2d05a013c68a420065c8e360a2b1ca307065d23c1c009148842e7aab71"
-    "ui|MyCasa-UI|v0.5.4|linux-all-casaos-v0.5.4.tar.gz|1317dbee7a54c7b720a350bd3f49d0f96ab570cce2f3f4c15e54f9e68487175d"
+    "ui|MyCasa-UI|v0.5.5|linux-all-casaos-v0.5.5.tar.gz|1ed887c2420a9ad324aeb938a292f817a8b965dbd2a4b22dfbf1621bd68c63df"
     "appstore|MyCasa-AppStore|v0.4.5|linux-all-appstore-v0.4.5.tar.gz|af34e785f43469666ef683c19de24fd60ee63ba365c82aedeeb5e1ff14245957"
 )
 

@@ -13,14 +13,28 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.5.7] - 2027-01-02
+
 ### Security
 
-- A refresh token (7 days) is no longer accepted as an access token by the core.
-- Network share passwords are no longer written to the journal.
-- Share names from a remote SMB server can no longer point outside `/mnt/<server>/`.
-- Backup and restore no longer import Python modules from the current folder, and restore refuses planted folders or links
-  under `/DATA`.
+- A refresh token (7 days) is no longer accepted as a login by any service.
+- The login limit is per client, so others can no longer lock you out. Only one account can be created.
+- Settings files can no longer be read without logging in, and one large event no longer crashes the login service.
+- App store downloads keep no setuid bits and cannot switch protocols; store apps cannot read files on the box.
+- Network share passwords are no longer written to the journal, and a share name from a remote server cannot point
+  outside `/mnt/<server>/`.
+- `backup.sh` no longer imports Python modules from the current folder, and refuses planted folders or links.
 - `update.sh` checks each component download (except the core) against a SHA-256 pinned in the script.
+- The web server sends headers against framing and content sniffing.
+
+### Changed
+
+- The update count on the home page opens a list of apps to update.
+- On a phone the drive notice is compact, so apps show first. Low-contrast text is readable, Restart and Shutdown ask
+  first, and more of the page works from the keyboard.
+
+Release set: core v0.5.7, UI v0.5.5, Gateway v0.4.21, MessageBus v0.4.21, UserService v0.4.22, LocalStorage v0.4.24,
+AppManagement v1.3.17. CLI and AppStore are unchanged.
 
 ## [0.5.6] - 2027-01-02
 
