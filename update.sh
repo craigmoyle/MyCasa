@@ -22,12 +22,12 @@ export LC_ALL=C
 readonly COMPONENTS=(
     "gateway|MyCasa-Gateway|v0.4.20|linux-amd64-casaos-gateway-v0.4.20.tar.gz"
     "message-bus|MyCasa-MessageBus|v0.4.20|linux-amd64-casaos-message-bus-v0.4.20.tar.gz"
-    "user-service|MyCasa-UserService|v0.4.20|linux-amd64-casaos-user-service-v0.4.20.tar.gz"
-    "local-storage|MyCasa-LocalStorage|v0.4.22|linux-amd64-casaos-local-storage-v0.4.22.tar.gz"
-    "app-management|MyCasa-AppManagement|v1.3.15|linux-amd64-casaos-app-management-v1.3.15.tar.gz"
-    "casaos|MyCasa|v0.5.5|linux-amd64-casaos-v0.5.5.tar.gz"
+    "user-service|MyCasa-UserService|v0.4.21|linux-amd64-casaos-user-service-v0.4.21.tar.gz"
+    "local-storage|MyCasa-LocalStorage|v0.4.23|linux-amd64-casaos-local-storage-v0.4.23.tar.gz"
+    "app-management|MyCasa-AppManagement|v1.3.16|linux-amd64-casaos-app-management-v1.3.16.tar.gz"
+    "casaos|MyCasa|v0.5.6|linux-amd64-casaos-v0.5.6.tar.gz"
     "cli|MyCasa-CLI|v0.4.20|linux-amd64-casaos-cli-v0.4.20.tar.gz"
-    "ui|MyCasa-UI|v0.5.3|linux-all-casaos-v0.5.3.tar.gz"
+    "ui|MyCasa-UI|v0.5.4|linux-all-casaos-v0.5.4.tar.gz"
     "appstore|MyCasa-AppStore|v0.4.5|linux-all-appstore-v0.4.5.tar.gz"
 )
 
