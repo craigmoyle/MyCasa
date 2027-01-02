@@ -1,7 +1,6 @@
 package route
 
 import (
-	"crypto/ecdsa"
 	"net/http"
 	"net/url"
 	"path"
@@ -9,10 +8,7 @@ import (
 	"strings"
 
 	"github.com/IceWhaleTech/CasaOS/codegen"
-	"github.com/IceWhaleTech/CasaOS/pkg/config"
 
-	"github.com/IceWhaleTech/CasaOS-Common/external"
-	"github.com/IceWhaleTech/CasaOS-Common/utils/jwt"
 	v2Route "github.com/IceWhaleTech/CasaOS/route/v2"
 	"github.com/deepmap/oapi-codegen/pkg/middleware"
 	"github.com/getkin/kin-openapi/openapi3"
@@ -73,8 +69,8 @@ func InitV2Router() http.Handler {
 			// return true
 		},
 		ParseTokenFunc: func(c echo.Context, token string) (interface{}, error) {
-			valid, claims, err := jwt.Validate(token, func() (*ecdsa.PublicKey, error) { return external.GetPublicKey(config.CommonInfo.RuntimePath) })
-			if err != nil || !valid {
+			claims, err := validateAccessToken(token)
+			if err != nil {
 				return nil, echo.ErrUnauthorized
 			}
 			c.Request().Header.Set("user_id", strconv.Itoa(claims.ID))
@@ -155,8 +151,7 @@ func InitFile() http.Handler {
 			return
 		}
 
-		valid, _, errs := jwt.Validate(token, func() (*ecdsa.PublicKey, error) { return external.GetPublicKey(config.CommonInfo.RuntimePath) })
-		if errs != nil || !valid {
+		if _, err := validateAccessToken(token); err != nil {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusUnauthorized)
 			w.Write([]byte(`{"message": "validation failure"}`))

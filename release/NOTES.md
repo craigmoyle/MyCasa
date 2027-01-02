@@ -104,7 +104,8 @@ An admin can trigger a root action from the browser. What that means:
   API to change them. They are variables only so tests can point at a local server; production builds are https.
 - **Trust.** `update.sh` is downloaded from GitHub `main` at run time and trusted at the same level as the release assets it then
   installs (both are only protected by my GitHub account and TLS). If that account were compromised, both the script and the assets
-  would be. The `.sha256` files next to the assets only catch corruption. There is **no signature verification**: a known
+  would be. `update.sh` pins the SHA-256 of the component assets (not the core one); the `.sha256` files next to the assets only
+  catch corruption. There is **no signature verification**: a known
   limitation. An optional future step is to sign `release-set.json`/`update.sh` and the tarballs (for example with minisign or
   cosign) and have the wrapper and `update.sh` verify against a public key shipped in the core.
 - **Exposure.** Anyone who can log in as admin on the LAN can start an update; an attacker with an admin session can only make the

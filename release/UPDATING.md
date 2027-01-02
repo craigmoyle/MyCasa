@@ -26,7 +26,8 @@ What happens, in order:
 
 1. Preflight: amd64, Debian/Ubuntu, systemd, Docker **running**, free disk space, no other update running.
 2. Downloads all 9 assets from `https://github.com/craigmoyle/<Repo>/releases/download/<tag>/` and verifies each against the
-   `.sha256` file published next to it. Nothing on your system is touched until every asset has verified.
+   `.sha256` file published next to it, and all but the core asset also against the SHA-256 pinned in `update.sh`. Nothing on your
+   system is touched until every asset has verified.
 3. Stops the 7 CasaOS services (reverse dependency order), then backs up to `/var/backups/casaos/<UTC timestamp>/`.
 4. Runs the migration scripts, copies the files, runs the setup scripts (same order as the official installer).
 5. Switches the app store source (see [App store](#app-store-source)).
@@ -155,9 +156,12 @@ see [BACKUP.md](BACKUP.md).
 - No network access except to the release URLs above (the shipped migration scripts normally call ipconfig.io and may download
   IceWhale migration tools; the script runs them with `curl`/`wget` disabled, so a migration that would need a download fails and
   rolls back instead). No telemetry, nothing is piped into a shell at runtime.
-- Checksums are published next to the assets, so they catch corruption and partial downloads, not a compromised release. Review the
-  release before updating if that matters to you.
+- `update.sh` pins the SHA-256 of every component asset except the core `casaos` one (it cannot pin itself), so a replaced
+  component asset is refused. The core asset is only checked against the `.sha256` published next to it, which catches corruption,
+  not a compromised release. Review the release before updating if that matters to you.
+- After changing a component tag in `release-set.json`, run `release/pin.sh` to refill the pins (`release/test/unit.sh` fails if one
+  is missing or the two files disagree).
 - Installs older than the 0.4 line (needing IceWhale's 0.3.x migration tools) are not supported: the update refuses or rolls back.
-- Test overrides: `CASAOS_LOCAL_ASSETS=/dir` (tarballs + `.sha256` in a directory instead of downloading),
+- Test overrides: `CASAOS_LOCAL_ASSETS=/dir` (tarballs + `.sha256` in a directory instead of downloading; not checked against the pins),
   `CASAOS_RELEASE_BASE_URL=http://host:port` (default `https://github.com/craigmoyle`).
 - Tests: `release/test/lint.sh`, `release/test/unit.sh` (no root needed), `release/test/e2e-orbstack.sh` (OrbStack VMs, see header).

@@ -309,7 +309,7 @@ archive_core() {
         [[ -f $db && ! -L $db ]] || continue
         out=$s/var/lib/casaos/db/${db##*/}
         rm -f "$out" "$out-wal" "$out-shm" "$out-journal"
-        timeout 300 python3 - "$db" "$out" <<'PY' || return 1
+        timeout 300 python3 -I - "$db" "$out" <<'PY' || return 1
 import sqlite3, sys
 src = sqlite3.connect(sys.argv[1], timeout=60)
 dst = sqlite3.connect(sys.argv[2])
@@ -412,6 +412,7 @@ cmd_run() {
     check_dest
     timeout 60 docker info >/dev/null 2>&1 || die "Docker is not running."
     [[ -d $APPDATA && -d $R/etc/casaos && -d $R/var/lib/casaos ]] || die "$APPDATA, /etc/casaos or /var/lib/casaos is missing: restore them first."
+    [[ ! -L $APPDATA ]] || die "$APPDATA is a symlink, which is not followed: the backup would hold no apps."
     new_workdir
     local id name path paths=() failed=() loose=() need
     id=mycasa-$(date -u +%Y%m%dT%H%M%SZ)
@@ -543,7 +544,7 @@ cmd_recover() { # ExecStopPost: whatever happened to the run, apps must not stay
 # Refuses anything that could land outside the expected folders. (Extraction also happens into an empty
 # directory, so GNU tar itself cannot write elsewhere; only the expected folders are moved out of it.)
 validate_archive() { # file kind(core|misc|app) [app]
-    zstd -dcq -- "$1" | python3 -c '
+    zstd -dcq -- "$1" | python3 -I -c '
 import sys, tarfile
 kind, app = sys.argv[1], sys.argv[2]
 roots = ["etc/casaos", "var/lib/casaos"] if kind == "core" else ["DATA/AppData/" + app] if kind == "app" else []
@@ -587,7 +588,6 @@ confirm() { # prompt
 
 swap_in() { # staged target aside
     if [[ -e $2 || -L $2 ]]; then
-        mkdir -p "$(dirname "$3")" || return 1
         printf '%s\t%s\n' "$2" "$3" >>"$SWAPLOG"
         mv -T -- "$2" "$3" || return 1
     fi
@@ -595,8 +595,7 @@ swap_in() { # staged target aside
 }
 
 extract() { # archive staging-dir
-    mkdir -p "$2" && chmod 700 "$2" &&
-        zstd -dcq -- "$1" | tar -C "$2" --numeric-owner --xattrs --xattrs-include='*' --acls -xpf -
+    zstd -dcq -- "$1" | tar -C "$2" --numeric-owner --xattrs --xattrs-include='*' --acls -xpf -
 }
 
 # What CasaOS does to an app before it creates containers, and plain `docker compose up` does not: leave out devices
@@ -652,7 +651,7 @@ app_up() ( # name compose-file timezone: create and start the app's containers t
     export AppID=$name PUID=1000 PGID=1000 TZ=$3 DefaultUserName=admin DefaultPassword=casaos
     compose=(timeout 1800 docker compose -p "$name" --project-directory "$(dirname "$f")" -f "$f")
     prepared=$WORK/$name.compose.json
-    "${compose[@]}" config --format json | python3 -c "$PREPARE_APP" "$R/etc/casaos/env" >"$prepared" ||
+    "${compose[@]}" config --format json | python3 -I -c "$PREPARE_APP" "$R/etc/casaos/env" >"$prepared" ||
         say "  could not prepare $name; trying its compose file as it is"
     if [[ -s $prepared ]]; then
         # CasaOS finds an app by the compose path in its containers' labels, and the stored file stays as written:
@@ -685,6 +684,7 @@ cmd_restore() { # id [app|--core]
     load_conf
     finish_swaps
     start_stopped || say "Could not restart everything left stopped by an earlier run."
+    [[ ! -L $APPDATA ]] || die "$APPDATA is a symlink; refusing to restore through it. Nothing was changed."
     check_dest
     new_workdir
 
@@ -751,7 +751,11 @@ cmd_restore() { # id [app|--core]
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
     stage_data=$R/DATA/.mycasa-restore-$stamp
     stage_core=$R/var/lib/.mycasa-restore-$stamp
-    STAGES=("$stage_data" "$stage_core")
+    # The names are predictable: plain mkdir fails on anything already there (folder, or symlink to elsewhere).
+    for entry in "$stage_data" "$stage_core"; do
+        mkdir -m 700 -- "$entry" || die "Cannot create $entry (already there?); nothing was changed."
+        STAGES+=("$entry")
+    done
     for file in "${files[@]}"; do
         if [[ $file == core.tar.zst ]]; then
             extract "$WORK/$file" "$stage_core" || die "Extracting $file failed; nothing was changed."
@@ -771,7 +775,10 @@ cmd_restore() { # id [app|--core]
         done
     fi
 
-    local ids=() u users name unhealthy=0
+    local ids=() u users name unhealthy=0 aside_data=$APPDATA.pre-restore-$stamp
+    if ((${#items[@]})); then
+        mkdir -- "$aside_data" || die "Cannot create $aside_data (already there?); nothing was changed."
+    fi
     if ((core)); then
         for ((i = ${#SERVICES[@]} - 1; i >= 0; i--)); do
             u=${SERVICES[i]}
@@ -787,7 +794,7 @@ cmd_restore() { # id [app|--core]
     stop_containers ${ids[@]+"${ids[@]}"} || die "Could not stop the containers${WHY:+ ($WHY)}; no data was changed."
 
     for name in ${items[@]+"${items[@]}"}; do
-        swap_in "$stage_data/DATA/AppData/$name" "$APPDATA/$name" "$APPDATA.pre-restore-$stamp/$name" || die "Could not put $name in place."
+        swap_in "$stage_data/DATA/AppData/$name" "$APPDATA/$name" "$aside_data/$name" || die "Could not put $name in place."
         say "  restored $APPDATA/$name"
     done
     if ((core)); then
