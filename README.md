@@ -63,14 +63,14 @@ Versions are those in [release/release-set.json](release/release-set.json), whic
 
 | Repository | Version | What it does |
 |---|---|---|
-| [MyCasa](https://github.com/craigmoyle/MyCasa) | v0.5.6 | Core service: system info, file manager, shares; also `update.sh` and the release set |
-| [MyCasa-Gateway](https://github.com/craigmoyle/MyCasa-Gateway) | v0.4.20 | HTTP gateway; routes requests to the other services |
-| [MyCasa-MessageBus](https://github.com/craigmoyle/MyCasa-MessageBus) | v0.4.20 | Events and actions between services and the UI |
-| [MyCasa-UserService](https://github.com/craigmoyle/MyCasa-UserService) | v0.4.21 | Users, login and tokens |
-| [MyCasa-LocalStorage](https://github.com/craigmoyle/MyCasa-LocalStorage) | v0.4.23 | Disks and mounts |
-| [MyCasa-AppManagement](https://github.com/craigmoyle/MyCasa-AppManagement) | v1.3.16 | Docker compose apps: install, update, image update check |
+| [MyCasa](https://github.com/craigmoyle/MyCasa) | v0.5.7 | Core service: system info, file manager, shares; also `update.sh` and the release set |
+| [MyCasa-Gateway](https://github.com/craigmoyle/MyCasa-Gateway) | v0.4.21 | HTTP gateway; routes requests to the other services |
+| [MyCasa-MessageBus](https://github.com/craigmoyle/MyCasa-MessageBus) | v0.4.21 | Events and actions between services and the UI |
+| [MyCasa-UserService](https://github.com/craigmoyle/MyCasa-UserService) | v0.4.22 | Users, login and tokens |
+| [MyCasa-LocalStorage](https://github.com/craigmoyle/MyCasa-LocalStorage) | v0.4.24 | Disks and mounts |
+| [MyCasa-AppManagement](https://github.com/craigmoyle/MyCasa-AppManagement) | v1.3.17 | Docker compose apps: install, update, image update check |
 | [MyCasa-CLI](https://github.com/craigmoyle/MyCasa-CLI) | v0.4.20 | `casaos-cli`, for testing and diagnosing |
-| [MyCasa-UI](https://github.com/craigmoyle/MyCasa-UI) | v0.5.4 | Web UI (Vue) |
+| [MyCasa-UI](https://github.com/craigmoyle/MyCasa-UI) | v0.5.5 | Web UI (Vue) |
 | [MyCasa-AppStore](https://github.com/craigmoyle/MyCasa-AppStore) | v0.4.5 | App catalogue (compose files) and the store on GitHub Pages |
 
 Upstream tags each one is based on:
