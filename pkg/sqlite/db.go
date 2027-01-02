@@ -12,15 +12,32 @@ package sqlite
 
 import (
 	"fmt"
+	"os"
 	"time"
 
-	"github.com/IceWhaleTech/CasaOS/pkg/utils/file"
 	model2 "github.com/IceWhaleTech/CasaOS/service/model"
 	"github.com/glebarez/sqlite"
 	"gorm.io/gorm"
 )
 
 var gdb *gorm.DB
+
+// makePrivate creates, or tightens on an existing box, the database directory (shared with the other
+// services) and the database so that only root can read them.
+func makePrivate(dir, dbFile string) error {
+	if err := os.MkdirAll(dir, 0o755); err != nil { // parents stay readable
+		return err
+	}
+	if err := os.Chmod(dir, 0o700); err != nil {
+		return err
+	}
+	f, err := os.OpenFile(dbFile, os.O_RDONLY|os.O_CREATE, 0o600)
+	if err != nil {
+		return err
+	}
+	f.Close()
+	return os.Chmod(dbFile, 0o600)
+}
 
 func GetDb(dbPath string) *gorm.DB {
 	if gdb != nil {
@@ -29,7 +46,9 @@ func GetDb(dbPath string) *gorm.DB {
 	// Refer https://github.com/go-sql-driver/mysql#dsn-data-source-name
 	// dsn := fmt.Sprintf("%v:%v@tcp(%v:%v)/%v?charset=utf8mb4&parseTime=True&loc=Local", m.User, m.PWD, m.IP, m.Port, m.DBName)
 	// db, err := gorm.Open(mysql2.Open(dsn), &gorm.Config{})
-	file.IsNotExistMkDir(dbPath)
+	if err := makePrivate(dbPath, dbPath+"/casaOS.db"); err != nil {
+		fmt.Println(err)
+	}
 	db, err := gorm.Open(sqlite.Open(dbPath+"/casaOS.db"), &gorm.Config{})
 	if err != nil {
 		panic("sqlite connect error")

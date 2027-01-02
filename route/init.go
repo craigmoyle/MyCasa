@@ -32,6 +32,7 @@ import (
 func InitFunction() {
 	go InitNetworkMount()
 	go InitInfo()
+	go service.MyService.Shares().UpdateConfigFile() // existing shares get the current settings
 }
 
 func InitInfo() {
