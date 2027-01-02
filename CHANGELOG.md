@@ -13,6 +13,24 @@ AppManagement v0.4.10-alpha2 (0.4.5), CLI v0.4.4-3-alpha1, UI v0.4.25, AppStore 
 
 ## [Unreleased]
 
+## [0.5.6] - 2027-01-02
+
+### Security
+
+- **Shares now need a Samba account.** Guests are refused. Make one on the server with `sudo smbpasswd -a <name>`.
+- Passwords are stored with bcrypt instead of unsalted MD5, and upgraded at your next login.
+- The database folder, databases and per-user settings are readable by root only. App folders are no longer
+  world-writable, and `/etc/casaos/env` is no longer world-readable.
+- Sharing a folder no longer makes it world-writable.
+
+### Changed
+
+- The uninstall dialog names the app, starts on Cancel and has a red button. Deleting a dashboard link now asks first.
+- Apps, menus and files work from the keyboard, app menus show on touch screens, and the terminal login fits a phone.
+
+Release set: core v0.5.6, UI v0.5.4, UserService v0.4.21, LocalStorage v0.4.23, AppManagement v1.3.16. Everything
+else is unchanged.
+
 ## [0.5.5] - 2027-01-01
 
 ### Security

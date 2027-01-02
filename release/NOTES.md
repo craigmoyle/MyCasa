@@ -3,6 +3,10 @@
 Known issues and design notes for the core service (`casaos`). The fixes in v0.4.19 are described in detail below.
 Release history is in [CHANGELOG.md](../CHANGELOG.md); how to update is in [UPDATING.md](UPDATING.md).
 
+## v0.5.6
+
+- Shares need a Samba account (sudo smbpasswd -a <name>). Private data folders, bcrypt passwords, safer uninstall, keyboard access (UI v0.5.4).
+
 ## v0.5.5
 
 - Data-loss and script-injection fixes (UI v0.5.3, AppManagement v1.3.15, LocalStorage v0.4.22).
