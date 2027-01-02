@@ -8,7 +8,7 @@
 # From a clean clone of a release tag this gives the published file byte for byte (CI keeps Go's VCS stamp).
 # Output: dist/linux-amd64-casaos-<version>.tar.gz and .sha256
 #
-# NETWORK: `go generate` (run only when codegen/ is missing) executes oapi-codegen@v1.12.4 via `go run`,
+# NETWORK: `go generate` (run only when codegen/ is missing) executes oapi-codegen@v2.9.0 via `go run`,
 # which needs the Go module proxy. Offline, pre-populate the module cache or provide codegen/ yourself.
 # The message-bus client is generated from the pinned api/message_bus/openapi.yaml (no download).
 set -euo pipefail

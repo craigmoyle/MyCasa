@@ -10,7 +10,6 @@ import (
 	"github.com/IceWhaleTech/CasaOS/pkg/utils/file"
 	"github.com/IceWhaleTech/CasaOS/service"
 	"github.com/labstack/echo/v4"
-	"github.com/mholt/archiver/v3"
 )
 
 func (s *CasaOS) GetHealthServices(ctx echo.Context) error {
@@ -47,9 +46,7 @@ func (s *CasaOS) GetHealthPorts(ctx echo.Context) error {
 	})
 }
 func (c *CasaOS) GetHealthlogs(ctx echo.Context) error {
-	var name, currentPath, commonDir, extension string
-	var err error
-	var ar archiver.Writer
+	var name, currentPath, commonDir string
 	fileList, err := os.ReadDir("/var/log/casaos")
 	if err != nil {
 		message := err.Error()
@@ -57,15 +54,7 @@ func (c *CasaOS) GetHealthlogs(ctx echo.Context) error {
 			Message: &message,
 		})
 	}
-	extension, ar, err = file.GetCompressionAlgorithm("zip")
-	if err != nil {
-		ctx.Response().Header().Set("Content-Type", "application/json")
-		message := err.Error()
-		return ctx.JSON(http.StatusNotFound, codegen.ResponseInternalServerError{
-			Message: &message,
-		})
-	}
-	err = ar.Create(ctx.Response().Writer)
+	extension, ar, err := file.NewArchive("zip", ctx.Response().Writer)
 	if err != nil {
 		ctx.Response().Header().Set("Content-Type", "application/json")
 		message := err.Error()

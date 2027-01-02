@@ -1,6 +1,6 @@
 // Headless-browser smoke test of the CasaOS UI against a live machine.
 //   BASE=http://<ip> CASA_USER=... CASA_PASS=... [EXPECT_TOKEN_WS=1] node ui-smoke.js
-// Logs in through the real login form, then checks that the message-bus Socket.IO connection carries the
+// Logs in through the real login form, then checks that the message-bus event stream carries the
 // access token (?token=...), receives live events, and that a tokenless connection is refused.
 // Tokens are never printed.
 const { chromium } = require('playwright')
@@ -23,11 +23,11 @@ const redact = (u) => u.replace(/token=[^&]+/g, 'token=<redacted>')
 	const frames = []
 	page.on('console', (m) => m.type() === 'error' && consoleErrors.push(redact(m.text())))
 	page.on('pageerror', (e) => consoleErrors.push('pageerror: ' + redact(e.message)))
-	page.on('request', (r) => r.url().includes('message_bus/socket.io') && sockUrls.push(r.url()))
+	page.on('request', (r) => r.url().includes('message_bus/stream') && sockUrls.push(r.url()))
 	page.on('websocket', (ws) => {
 		if (!ws.url().includes('message_bus')) return
 		sockUrls.push('WS ' + ws.url())
-		ws.on('framereceived', (f) => frames.push(String(f.payload).slice(0, 60).replace(/token=[^&]+/g, 'token=<redacted>')))
+		ws.on('framereceived', (f) => frames.push(String(f.payload).slice(0, 200).replace(/token=[^&]+/g, 'token=<redacted>')))
 	})
 
 	await page.goto(base + '/', { waitUntil: 'networkidle' })
@@ -48,41 +48,36 @@ const redact = (u) => u.replace(/token=[^&]+/g, 'token=<redacted>')
 	const bodyText = await page.evaluate(() => document.body.innerText.length)
 	check('dashboard rendered', bodyText > 20 && !(await page.locator('input[type=password]').count()), `${bodyText} chars of text`)
 
-	const ws = sockUrls.filter((u) => u.startsWith('WS ') || u.includes('transport=websocket'))
-	check('socket.io connects to /v2/message_bus/socket.io/', sockUrls.length > 0, sockUrls.slice(0, 3).map(redact).join(' | '))
-	check('socket.io URLs carry ?token=', sockUrls.length > 0 && sockUrls.every((u) => /[?&]token=[^&]+/.test(u)))
+	const ws = sockUrls.filter((u) => u.startsWith('WS '))
+	check('the event stream connects to /v2/message_bus/stream', sockUrls.length > 0, sockUrls.slice(0, 3).map(redact).join(' | '))
+	check('stream URLs carry ?token=', sockUrls.length > 0 && sockUrls.every((u) => /[?&]token=[^&]+/.test(u)))
 	check('a WebSocket was established', ws.length > 0)
 	await page.waitForTimeout(12000)
-	const live = frames.filter((f) => /^4[0-9]/.test(f))
-	check('frames received over the socket', frames.length > 0, `${frames.length} frames, first: ${frames[0] || ''}`)
-	check('live socket.io event (42[...]) received', frames.some((f) => f.startsWith('42')), `${live.length} event frames`)
+	const live = frames.filter((f) => f.startsWith('{') && f.includes('"Name":'))
+	check('frames received over the socket', frames.length > 0, `${frames.length} frames, first: ${(frames[0] || '').slice(0, 60)}`)
+	check('live event (JSON with a Name) received', live.length > 0, `${live.length} event frames`)
 	const socketErrors = consoleErrors.filter((e) => /socket|websocket|message_bus/i.test(e))
 	check('no console errors about the socket', socketErrors.length === 0, socketErrors.slice(0, 3).join(' | '))
 	if (consoleErrors.length) console.log('INFO other console errors: ' + consoleErrors.slice(0, 5).map((e) => e.split('\n')[0].slice(0, 160)).join(' | '))
 
 	// Tokenless attempts from inside the browser must be refused.
-	const poll = await page.evaluate(async () => (await fetch('/v2/message_bus/socket.io/?EIO=3&transport=polling')).status)
-	check('tokenless Socket.IO polling request refused', poll === 401, `HTTP ${poll}`)
-	const wsOpened = await page.evaluate(
-		() =>
-			new Promise((res) => {
-				const w = new WebSocket(`ws://${location.host}/v2/message_bus/socket.io/?EIO=3&transport=websocket`)
-				w.onopen = () => res('open')
-				w.onerror = () => res('refused')
-				setTimeout(() => res('timeout'), 8000)
-			})
-	)
-	check('tokenless WebSocket upgrade refused', wsOpened === 'refused', wsOpened)
-	const withToken = await page.evaluate(
-		() =>
-			new Promise((res) => {
-				const t = localStorage.getItem('access_token')
-				const w = new WebSocket(`ws://${location.host}/v2/message_bus/socket.io/?EIO=3&transport=websocket&token=${encodeURIComponent(t)}`)
-				w.onopen = () => (res('open'), w.close())
-				w.onerror = () => res('refused')
-				setTimeout(() => res('timeout'), 8000)
-			})
-	)
+	const plain = await page.evaluate(async () => (await fetch('/v2/message_bus/stream')).status)
+	check('tokenless stream request refused', plain === 401, `HTTP ${plain}`)
+	const open = (withToken) =>
+		page.evaluate(
+			(withToken) =>
+				new Promise((res) => {
+					const query = withToken ? `?token=${encodeURIComponent(localStorage.getItem('access_token'))}` : ''
+					const w = new WebSocket(`ws://${location.host}/v2/message_bus/stream${query}`)
+					w.onopen = () => (res('open'), w.close())
+					w.onerror = () => res('refused')
+					setTimeout(() => res('timeout'), 8000)
+				}),
+			withToken
+		)
+	const tokenless = await open(false)
+	check('tokenless WebSocket upgrade refused', tokenless === 'refused', tokenless)
+	const withToken = await open(true)
 	check('WebSocket upgrade WITH token accepted', withToken === 'open', withToken)
 
 	await browser.close()

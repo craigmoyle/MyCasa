@@ -14,11 +14,11 @@ import (
 	"github.com/IceWhaleTech/CasaOS-Common/utils/command"
 	exec2 "github.com/IceWhaleTech/CasaOS-Common/utils/exec"
 
-	"github.com/IceWhaleTech/CasaOS-Common/utils/file"
 	"github.com/IceWhaleTech/CasaOS-Common/utils/logger"
 	"github.com/IceWhaleTech/CasaOS/model"
 	"github.com/IceWhaleTech/CasaOS/pkg/config"
 	"github.com/IceWhaleTech/CasaOS/pkg/utils/common_err"
+	"github.com/IceWhaleTech/CasaOS/pkg/utils/file"
 	"go.uber.org/zap"
 
 	"github.com/shirou/gopsutil/v3/cpu"

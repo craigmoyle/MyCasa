@@ -16,7 +16,6 @@ import (
 	"testing"
 
 	v1 "github.com/IceWhaleTech/CasaOS/route/v1"
-	"github.com/golang/mock/gomock"
 	"github.com/labstack/echo/v4"
 	"gotest.tools/assert"
 )
@@ -46,9 +45,6 @@ import (
 
 func TestGetSambaSharesList(t *testing.T) {
 	t.Skip("This test is always failing. Skipped to unblock releasing - MUST FIX!")
-
-	ctrl := gomock.NewController(t)
-	defer ctrl.Finish()
 
 	executeWithContext := func() *httptest.ResponseRecorder {
 		response := httptest.NewRecorder()

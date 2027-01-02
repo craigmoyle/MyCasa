@@ -140,31 +140,18 @@ func GetDownloadFile(ctx echo.Context) error {
 		}
 		if !info.IsDir() {
 
-			// 打开文件
-			fileTmp, _ := os.Open(filePath)
-			defer fileTmp.Close()
-
 			// 获取文件的名称
 			fileName := path.Base(filePath)
 			ctx.Response().Header().Add("Content-Disposition", "attachment; filename*=utf-8''"+url2.PathEscape(fileName))
-			ctx.File(filePath)
+			return ctx.File(filePath)
 		}
 	}
 
-	extension, ar, err := file.GetCompressionAlgorithm(t)
+	extension, ar, err := file.NewArchive(t, ctx.Response().Writer)
 	if err != nil {
 		return ctx.JSON(common_err.CLIENT_ERROR, model.Result{
 			Success: common_err.INVALID_PARAMS,
 			Message: common_err.GetMsg(common_err.INVALID_PARAMS),
-		})
-	}
-
-	err = ar.Create(ctx.Response().Writer)
-	if err != nil {
-		return ctx.JSON(common_err.SERVICE_ERROR, model.Result{
-			Success: common_err.SERVICE_ERROR,
-			Message: common_err.GetMsg(common_err.SERVICE_ERROR),
-			Data:    err.Error(),
 		})
 	}
 	defer ar.Close()

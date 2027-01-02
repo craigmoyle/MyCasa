@@ -3,13 +3,22 @@ package file
 import (
 	"bytes"
 	"fmt"
+	"image"
+	"image/gif"
+	"image/jpeg"
+	"image/png"
 	"io"
+	"math"
 	"os"
+	"path/filepath"
+	"strings"
 
-	"github.com/disintegration/imaging"
 	"github.com/dsoprea/go-exif/v3"
 	exifcommon "github.com/dsoprea/go-exif/v3/common"
-	_ "golang.org/x/image/webp" // lets imaging.Open read WebP
+	"golang.org/x/image/bmp"
+	"golang.org/x/image/draw"
+	"golang.org/x/image/tiff"
+	_ "golang.org/x/image/webp" // lets image.Decode read WebP
 )
 
 func GetImage(path string, width, height int) ([]byte, error) {
@@ -66,20 +75,49 @@ func GetThumbnailByOwnerPhotos(path string) ([]byte, error) {
 	}
 	return thumbnail, nil
 }
+
+// Lanczos with three lobes
+var lanczos = &draw.Kernel{Support: 3, At: func(t float64) float64 {
+	if t == 0 {
+		return 1
+	}
+	x := math.Pi * t
+	return 3 * math.Sin(x) * math.Sin(x/3) / (x * x)
+}}
+
+// GetThumbnailByWebPhoto scales the picture to width, keeping the aspect ratio; the EXIF orientation is not applied.
 func GetThumbnailByWebPhoto(path string, width, height int) ([]byte, error) {
-	src, err := imaging.Open(path)
+	file, err := os.Open(path)
+	if err != nil {
+		fmt.Println(err)
+		return nil, err
+	}
+	defer file.Close()
+
+	src, _, err := image.Decode(file)
 	if err != nil {
 		fmt.Println(err)
 		return nil, err
 	}
 
-	img := imaging.Resize(src, width, 0, imaging.Lanczos)
+	size := src.Bounds().Size()
+	height = max(1, int(math.Floor(float64(width)*float64(size.Y)/float64(size.X)+0.5)))
+	img := image.NewNRGBA(image.Rect(0, 0, width, height))
+	lanczos.Scale(img, img.Bounds(), src, src.Bounds(), draw.Src, nil)
 
-	f, err := imaging.FormatFromFilename(path)
-	if err != nil {
-		f = imaging.PNG // imaging cannot write this type (WebP), so the thumbnail is a PNG
-	}
+	// the thumbnail keeps the type the file name says
 	buf := bytes.Buffer{}
-	imaging.Encode(&buf, img, f)
-	return buf.Bytes(), nil
+	switch strings.ToLower(filepath.Ext(path)) {
+	case ".jpg", ".jpeg":
+		err = jpeg.Encode(&buf, img, &jpeg.Options{Quality: 95})
+	case ".gif":
+		err = gif.Encode(&buf, img, nil)
+	case ".bmp":
+		err = bmp.Encode(&buf, img)
+	case ".tif", ".tiff":
+		err = tiff.Encode(&buf, img, &tiff.Options{Compression: tiff.Deflate, Predictor: true})
+	default: // PNG, and what cannot be written (WebP)
+		err = png.Encode(&buf, img)
+	}
+	return buf.Bytes(), err
 }
